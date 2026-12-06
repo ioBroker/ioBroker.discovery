@@ -3,12 +3,14 @@
 /**
  * Tests for the GoodWe detection file (src/lib/adapters/goodwe.js).
  *
- * The inverter answers on UDP only, so the detection cannot rely on an open
- * TCP port. A local UDP responder stands in for the inverter.
+ * The inverter answers on UDP 8899, the WiFi/LAN dongle 2.0 connected by LAN on
+ * Modbus TCP only. A local UDP responder and a local TCP server on a free port
+ * stand in for the inverter.
  */
 
 const assert = require('node:assert');
 const dgram = require('node:dgram');
+const net = require('node:net');
 const path = require('node:path');
 const goodwe = require(path.join('..', '..', 'build', 'lib', 'adapters', 'goodwe.js'));
 
@@ -93,6 +95,51 @@ function startSpoofingResponder(answerFactory) {
             }
         });
         sender.bind(0, '127.0.0.2', () => receiver.bind(GOODWE_UDP_PORT, '127.0.0.1', () => resolve({ close })));
+    });
+}
+
+// Answer to the serial and model read: MBAP header, unit 0xF7, function 3, 26 bytes of registers.
+function buildModbusAnswer(serialNumber, modelName, transaction = 0x4757) {
+    const answer = Buffer.alloc(35);
+
+    answer.writeUInt16BE(transaction, 0);
+    answer.writeUInt16BE(0, 2);
+    answer.writeUInt16BE(29, 4);
+    answer[6] = 0xf7;
+    answer[7] = 0x03;
+    answer[8] = 26;
+    answer.write(serialNumber, 9, 16, 'ascii');
+    answer.write(modelName, 25, 10, 'ascii');
+
+    return answer;
+}
+
+// Answers every request with what answerFactory returns, as one write per entry of the array.
+function startModbusServer(answerFactory) {
+    return new Promise((resolve, reject) => {
+        const state = { connections: 0 };
+        const sockets = new Set();
+        const server = net.createServer(socket => {
+            state.connections++;
+            sockets.add(socket);
+            socket.on('close', () => sockets.delete(socket));
+            socket.on('error', () => {});
+            socket.on('data', request => {
+                for (const part of answerFactory(request)) {
+                    socket.write(part);
+                }
+            });
+        });
+
+        server.on('error', reject);
+        server.listen(0, '127.0.0.1', () => {
+            state.port = server.address().port;
+            state.close = () => {
+                sockets.forEach(socket => socket.destroy());
+                return new Promise(done => server.close(done));
+            };
+            resolve(state);
+        });
     });
 }
 
@@ -199,5 +246,155 @@ describe('GoodWe detection', () => {
         } finally {
             responder.close();
         }
+    });
+
+    describe('over Modbus TCP', () => {
+        const defaultPort = goodwe.ports.tcp;
+        let server = null;
+
+        async function useServer(answerFactory) {
+            server = await startModbusServer(answerFactory);
+            goodwe.ports.tcp = server.port;
+        }
+
+        afterEach(async () => {
+            goodwe.ports.tcp = defaultPort;
+            if (server) {
+                await server.close();
+                server = null;
+            }
+        });
+
+        it('builds the serial and model read of unit 0xF7', () => {
+            assert.deepStrictEqual(
+                [...goodwe.buildModbusRequest()],
+                [0x47, 0x57, 0x00, 0x00, 0x00, 0x06, 0xf7, 0x03, 0x88, 0xbb, 0x00, 0x0d],
+            );
+        });
+
+        it('reads serial number and model name from a valid answer', () => {
+            assert.deepStrictEqual(goodwe.parseModbusAnswer(buildModbusAnswer('9010KETU231W1723', 'GW10K-ET')), {
+                serialNumber: '9010KETU231W1723',
+                modelName: 'GW10K-ET',
+            });
+        });
+
+        it('rejects answers that do not fit the request', () => {
+            const valid = buildModbusAnswer('9010KETU231W1723', 'GW10K-ET');
+            const changed = (offset, value) => {
+                const answer = Buffer.from(valid);
+                answer[offset] = value;
+                return answer;
+            };
+
+            assert.strictEqual(goodwe.parseModbusAnswer(null), null);
+            assert.strictEqual(goodwe.parseModbusAnswer('not a buffer'), null);
+            assert.strictEqual(goodwe.parseModbusAnswer(valid.subarray(0, 34)), null);
+            assert.strictEqual(goodwe.parseModbusAnswer(Buffer.concat([valid, Buffer.from([0])])), null);
+            assert.strictEqual(goodwe.parseModbusAnswer(buildModbusAnswer('9010KETU231W1723', 'GW10K-ET', 1)), null);
+            assert.strictEqual(goodwe.parseModbusAnswer(changed(2, 1)), null); // protocol id
+            assert.strictEqual(goodwe.parseModbusAnswer(changed(5, 28)), null); // MBAP length
+            assert.strictEqual(goodwe.parseModbusAnswer(changed(6, 0x01)), null); // unit id
+            assert.strictEqual(goodwe.parseModbusAnswer(changed(7, 0x04)), null); // function code
+            assert.strictEqual(goodwe.parseModbusAnswer(changed(8, 24)), null); // byte count
+        });
+
+        it('rejects a serial number that is empty or not printable', () => {
+            assert.strictEqual(goodwe.parseModbusAnswer(buildModbusAnswer('', 'GW10K-ET')), null);
+            assert.strictEqual(goodwe.parseModbusAnswer(buildModbusAnswer('9010KETU 31W1723', 'GW10K-ET')), null);
+
+            const unprintable = buildModbusAnswer('9010KETU231W1723', 'GW10K-ET');
+            unprintable.fill(0xff, 9, 25);
+            assert.strictEqual(goodwe.parseModbusAnswer(unprintable), null);
+        });
+
+        it('proposes a tcp instance when UDP stays silent and Modbus TCP answers', async function () {
+            this.timeout(5000);
+
+            await useServer(() => [buildModbusAnswer('9010KETU231W1723', 'GW10K-ET')]);
+            const options = freshOptions();
+            const { err, found } = await detect(options);
+
+            assert.strictEqual(err, null);
+            assert.strictEqual(found, true);
+            assert.strictEqual(server.connections, 1);
+            assert.strictEqual(options.newInstances.length, 1);
+            assert.deepStrictEqual(options.newInstances[0].native, { ipAddr: '127.0.0.1', transport: 'tcp' });
+            assert.strictEqual(options.newInstances[0].common.title, 'GoodWe GW10K-ET 9010KETU231W1723 (127.0.0.1)');
+        });
+
+        it('accepts an answer that arrives in two parts', async function () {
+            this.timeout(5000);
+
+            await useServer(() => {
+                const answer = buildModbusAnswer('9010KETU231W1723', 'GW10K-ET');
+                return [answer.subarray(0, 8), answer.subarray(8)];
+            });
+            const options = freshOptions();
+            const { found } = await detect(options);
+
+            assert.strictEqual(found, true);
+            assert.strictEqual(options.newInstances[0].native.transport, 'tcp');
+        });
+
+        it('ignores a Modbus device that rejects the read', async function () {
+            this.timeout(5000);
+
+            // exception answer: function code | 0x80, exception code 2 (illegal data address)
+            await useServer(() => [Buffer.from([0x47, 0x57, 0x00, 0x00, 0x00, 0x03, 0xf7, 0x83, 0x02])]);
+            const options = freshOptions();
+            const { found } = await detect(options);
+
+            assert.strictEqual(found, false);
+            assert.strictEqual(options.newInstances.length, 0);
+        });
+
+        it('gives up on a Modbus device that never answers', async function () {
+            this.timeout(5000);
+
+            await useServer(() => []);
+            const options = freshOptions();
+            const { found } = await detect(options);
+
+            assert.strictEqual(found, false);
+            assert.strictEqual(options.newInstances.length, 0);
+        });
+
+        it('does not connect over Modbus TCP when UDP answers', async function () {
+            this.timeout(5000);
+
+            await useServer(() => [buildModbusAnswer('9010KETU231W1723', 'GW10K-ET')]);
+            const responder = await startResponder(() => buildIdInfoResponse('GW10K-ET', '9010KETU231W1723'));
+            const options = freshOptions();
+
+            try {
+                const { found } = await detect(options);
+
+                assert.strictEqual(found, true);
+                assert.strictEqual(server.connections, 0);
+                assert.deepStrictEqual(options.newInstances[0].native, { ipAddr: '127.0.0.1', transport: 'udp' });
+            } finally {
+                responder.close();
+            }
+        });
+
+        it('does not ask a configured inverter at all', async function () {
+            this.timeout(5000);
+
+            await useServer(() => [buildModbusAnswer('9010KETU231W1723', 'GW10K-ET')]);
+            const options = freshOptions();
+
+            options.existingInstances.push({
+                _id: 'system.adapter.goodwe.0',
+                common: { name: 'goodwe' },
+                native: { ipAddr: '127.0.0.1', transport: 'tcp' },
+            });
+
+            const { found } = await detect(options);
+
+            assert.strictEqual(found, false);
+            assert.strictEqual(server.connections, 0);
+            assert.strictEqual(options.newInstances.length, 0);
+        });
     });
 });
