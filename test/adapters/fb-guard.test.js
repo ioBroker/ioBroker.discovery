@@ -35,7 +35,23 @@ const FRITZBOX_IGD = `<?xml version="1.0"?>
 </device>
 </root>`;
 
-// not from a device: a router of another make, and a FRITZ! device that is not a router
+// http://<ip>:49000/tr64desc.xml of a FRITZ!Powerline 1260E in repeater/bridge use, shortened; name and UDN
+// replaced. It calls itself InternetGatewayDevice in the TR-064 namespace, but has no igddesc.xml (404).
+const POWERLINE_TR64 = `<?xml version="1.0"?>
+<root xmlns="urn:dslforum-org:device-1-0">
+<device>
+<deviceType>urn:dslforum-org:device:InternetGatewayDevice:1</deviceType>
+<friendlyName>fritz.powerline</friendlyName>
+<manufacturer>FRITZ! GmbH</manufacturer>
+<manufacturerURL>https://fritz.com</manufacturerURL>
+<modelDescription>FRITZ!Powerline 1260E</modelDescription>
+<modelName>FRITZ!Powerline 1260E</modelName>
+<modelNumber>1260 - avm</modelNumber>
+<UDN>uuid:00000000-0000-0000-0000-000000000001</UDN>
+</device>
+</root>`;
+
+// not from a device: a router of another make, and the media server description a FRITZ!Box also announces
 const OTHER_ROUTER_IGD = FRITZBOX_IGD.replace(/FRITZ!Box 7590/g, 'Archer C7').replace('FRITZ! GmbH', 'TP-Link');
 const MEDIA_SERVER = FRITZBOX_IGD.replace('InternetGatewayDevice:1', 'MediaServer:1');
 
@@ -76,9 +92,16 @@ describe('fb-guard detection', () => {
         assert.strictEqual(options.newInstances.length, 0);
     });
 
-    it('does not take a FRITZ! device that is not a router', async () => {
+    it('does not take a FRITZ!Powerline', async () => {
         const options = freshOptions();
-        const { found } = await detect({ _upnp: [{ _location: MEDIA_SERVER }] }, options);
+        const powerline = { LOCATION: 'http://192.168.178.25:49000/tr64desc.xml', _location: POWERLINE_TR64 };
+        const { found } = await detect({ _upnp: [powerline] }, options, '192.168.178.25');
+        assert.strictEqual(found, false);
+        assert.strictEqual(options.newInstances.length, 0);
+    });
+
+    it('does not take a description that is not a router', async () => {
+        const { found } = await detect({ _upnp: [{ _location: MEDIA_SERVER }] }, freshOptions());
         assert.strictEqual(found, false);
     });
 
