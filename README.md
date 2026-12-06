@@ -160,6 +160,7 @@ For more details and for information on how to disable the error reporting, see 
 - Stiebel-Eltron/Tecalor ISG (plus)
 - Sungrow hybrid inverters behind a WiNet-S/WiNet-S2 module (sungrow-local)
 - Synology
+- Theben CONEXA 3.0 Smart Meter Gateway (conexa)
 - TP-Link Tapo
 - TR-064
 - Trådfri
@@ -264,6 +265,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (ChristianPeymann) Detect Theben CONEXA 3.0 gateways via their HTTPS/Digest fingerprint and propose a conexa instance with the gateway address prefilled
+
 ### 5.6.0 (2026-11-26)
 * (GermanBluefox) Fixed crash of sma-em detection (addMembership EADDRINUSE) when several interfaces share the same IPv4 address (#513)
 * (@Schimi1983) Detect OpenDTU from its `_opendtu._tcp` mDNS announcement and propose one opendtu instance per OpenDTU, with its address filled in. The address is checked first, so an mDNS reflector never ends up as the OpenDTU's address
