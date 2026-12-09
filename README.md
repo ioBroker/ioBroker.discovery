@@ -55,6 +55,7 @@ For more details and for information on how to disable the error reporting, see 
 - enet (Jung)
 - Enigma2 / OpenWebif
 - EnOcean gateway (Serial 57600)
+- Epson projectors with ESC/VP.net (epson-esc-vp21)
 - Epson Stylus PX830
 - ESPHome
 - evcc
@@ -264,6 +265,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (Azador) Detect Epson projectors from their answer to the ESC/VP.net connect request on port 3629 and propose one epson-esc-vp21 instance per projector
+
 ### 5.6.0 (2026-11-26)
 * (GermanBluefox) Fixed crash of sma-em detection (addMembership EADDRINUSE) when several interfaces share the same IPv4 address (#513)
 * (@Schimi1983) Detect OpenDTU from its `_opendtu._tcp` mDNS announcement and propose one opendtu instance per OpenDTU, with its address filled in. The address is checked first, so an mDNS reflector never ends up as the OpenDTU's address
