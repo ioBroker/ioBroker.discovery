@@ -209,6 +209,10 @@ class Browse implements MethodParent {
                 clearTimeout(this.timeoutProgress);
                 this.timeoutProgress = null;
             }
+            // The last count, which the cancelled timer would have written. A method that hands its
+            // devices over only at its end - ble does - would otherwise be reported with none.
+            void this.adapter.setState('devicesProgress', 100, true);
+            void this.adapter.setState('devicesFound', this.foundCount, true);
 
             const devices: DiscoveryDevice[] = [];
 

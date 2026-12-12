@@ -47,7 +47,6 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
             return callback(null, false, ip);
         }
         options.log.debug(`Matter device waiting to be commissioned over Bluetooth at ${ip}`);
-        const before = options.newInstances.length;
         tools.proposeSharedInstance(adapterName, ble.deviceLabel(device, 'Matter device (Bluetooth)'), options);
         const proposal = tools.pendingProposal(options, adapterName);
         // The controller commissions over Bluetooth only when that is switched on in its settings and
@@ -57,7 +56,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
             proposal.comment.text =
                 'Switch on Bluetooth in the controller settings and enter the WiFi or Thread network, then pair the device';
         }
-        return callback(null, before !== options.newInstances.length, ip);
+        // claimed whenever it is listed, as with the other modules of type ble (ble.proposeDevice())
+        return callback(null, !!proposal, ip);
     }
 
     const commissionable = tools.hasMdnsService(device, COMMISSIONABLE);

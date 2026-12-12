@@ -257,7 +257,8 @@ describe('ble detection modules', () => {
                         options,
                     )
                 ).found,
-                false,
+                true,
+                'a device listed in the proposal is claimed, so that the device tree names the adapter',
             );
             await detect(modules.ble, xiaomi(XIAOMI_EVENT), options);
             assert.strictEqual(options.newInstances.length, 1);
@@ -392,6 +393,18 @@ describe('ble detection modules', () => {
             assert.strictEqual(instance._id, 'system.adapter.matter.0');
             assert.deepStrictEqual(instance.comment.add, ['MATTER-3840 (f0:11:22:33:44:66)']);
             assert.match(instance.comment.text, /Bluetooth in the controller settings/);
+
+            // a second one joins the proposal and is claimed as well
+            const second = device({
+                address: 'f0:11:22:33:44:69',
+                serviceData: [{ uuid: 'fff6', data: '00000ff1ff018000' }],
+            });
+            assert.strictEqual((await detect(modules.matter, second, options)).found, true);
+            assert.strictEqual(options.newInstances.length, 1);
+            assert.deepStrictEqual(instance.comment.add, [
+                'MATTER-3840 (f0:11:22:33:44:66)',
+                'Matter device (Bluetooth) (f0:11:22:33:44:69)',
+            ]);
         });
 
         it('ignores service data of another length and devices that take no connection', async () => {
@@ -486,7 +499,7 @@ describe('ble detection modules', () => {
                         options,
                     )
                 ).found,
-                false,
+                true,
             );
             const [instance] = options.newInstances;
             assert.deepStrictEqual(instance.native, {});

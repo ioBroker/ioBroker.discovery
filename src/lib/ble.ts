@@ -236,7 +236,9 @@ export interface DeviceProposal {
  * @param adapterName the adapter to propose
  * @param proposal what the detection module knows about the device and the adapter
  * @param options the detection options
- * @returns true only if this call added a new entry to `options.newInstances`
+ * @returns true if the device is listed in a proposal now - also in one that was there already, so
+ *   that the device tree names the adapter for every device of it, not only for the first one
+ *   (unlike `tools.proposeSharedInstance()`, whose callers need to know whether a proposal was added)
  */
 export function proposeDevice(adapterName: string, proposal: DeviceProposal, options: DetectOptions): boolean {
     if (
@@ -244,7 +246,6 @@ export function proposeDevice(adapterName: string, proposal: DeviceProposal, opt
     ) {
         return false;
     }
-    const before = options.newInstances.length;
     let instance = tools.pendingProposal(options, adapterName) || tools.findInstance(options, adapterName);
 
     if (!instance) {
@@ -277,7 +278,7 @@ export function proposeDevice(adapterName: string, proposal: DeviceProposal, opt
         list.push(proposal.label);
     }
 
-    return before !== options.newInstances.length;
+    return true;
 }
 
 /**
