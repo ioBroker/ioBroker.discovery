@@ -180,9 +180,9 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
         // The adapter reaches every device through one TP-Link account and keeps no device
         // address in its configuration, so one instance covers all of them.
         const label = [answer.model || answer.deviceType, ip].join(' ');
-        const added = tools.proposeSharedInstance(adapterName, label, options);
+        tools.proposeSharedInstance(adapterName, label, options);
         askForAccount(options);
-        finish(added);
+        finish(true);
     });
 
     const query = discoveryQuery();

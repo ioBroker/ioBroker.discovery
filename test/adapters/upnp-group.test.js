@@ -451,23 +451,51 @@ describe('bambulab discovery method', () => {
 });
 
 describe('shared proposals', () => {
-    it('collects every device in one proposal, even next to a configured instance', () => {
-        const options = freshOptions();
-        options.existingInstances.push({
-            _id: 'system.adapter.shelly.0',
-            common: { name: 'shelly' },
-            native: { bonjour: true },
-        });
+    const configured = (name, native) => ({ _id: `system.adapter.${name}.0`, common: { name }, native });
 
-        assert.strictEqual(tools.proposeSharedInstance('shelly', 'shellyplug-s-1 (10.0.0.5)', options), true);
-        // the second device must join the first proposal instead of opening a new one -
-        // findInstance() hands out a fresh copy of the configured instance on every call
-        assert.strictEqual(tools.proposeSharedInstance('shelly', 'shellyplug-s-2 (10.0.0.6)', options), false);
+    it('collects every device of a scan in one proposal', () => {
+        const options = freshOptions();
+
+        tools.proposeSharedInstance('shelly', 'shellyplug-s-1 (10.0.0.5)', options, { bonjour: true });
+        tools.proposeSharedInstance('shelly', 'shellyplug-s-2 (10.0.0.6)', options, { other: 1 });
+        tools.proposeSharedInstance('shelly', 'shellyplug-s-2 (10.0.0.6)', options);
 
         assert.strictEqual(options.newInstances.length, 1);
-        assert.deepStrictEqual(options.newInstances[0].comment.extended, [
+        assert.strictEqual(options.newInstances[0]._id, 'system.adapter.shelly.0');
+        // the native of the first call stays
+        assert.deepStrictEqual(options.newInstances[0].native, { bonjour: true });
+        assert.deepStrictEqual(options.newInstances[0].comment.add, [
             'shellyplug-s-1 (10.0.0.5)',
             'shellyplug-s-2 (10.0.0.6)',
         ]);
+    });
+
+    it('proposes nothing next to a configured instance', () => {
+        const options = freshOptions();
+        options.existingInstances.push(configured('shelly', { bonjour: true }));
+
+        tools.proposeSharedInstance('shelly', 'shellyplug-s-1 (10.0.0.5)', options);
+        tools.proposeSharedInstance('shelly', 'shellyplug-s-2 (10.0.0.6)', options);
+
+        // the adapter finds the devices itself: an addition would be written back unchanged by
+        // admin, and only stand in the list and in the badge of the discovery button
+        assert.deepStrictEqual(options.newInstances, []);
+    });
+
+    it('offers the devices to a configured instance when asked to, all in one addition', () => {
+        const options = freshOptions();
+        const existing = configured('matter', {});
+        options.existingInstances.push(existing);
+
+        tools.proposeSharedInstance('matter', 'Sensor (10.0.0.5)', options, undefined, true);
+        // the second device must join the first addition instead of opening a new one -
+        // findInstance() hands out a fresh copy of the configured instance on every call
+        tools.proposeSharedInstance('matter', 'Lamp (10.0.0.6)', options, undefined, true);
+
+        assert.strictEqual(options.newInstances.length, 1);
+        assert.strictEqual(options.newInstances[0]._existing, true);
+        assert.deepStrictEqual(options.newInstances[0].comment.extended, ['Sensor (10.0.0.5)', 'Lamp (10.0.0.6)']);
+        // the configured instance itself is not touched
+        assert.deepStrictEqual(existing, configured('matter', {}));
     });
 });

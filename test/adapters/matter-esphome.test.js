@@ -192,7 +192,8 @@ describe('esphome detection', () => {
         const second = await detect(esphome, make('node-b.local'), options, '10.0.0.8');
 
         assert.strictEqual(first.found, true);
-        assert.strictEqual(second.found, false);
+        // listed in the proposal, so claimed as well - that names the adapter in the device tree
+        assert.strictEqual(second.found, true);
         assert.strictEqual(options.newInstances.length, 1);
         assert.strictEqual(options.newInstances[0].comment.add.length, 2);
     });

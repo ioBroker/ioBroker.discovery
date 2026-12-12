@@ -184,8 +184,9 @@ describe('faikout detection', () => {
         const three = await detect(module('192.168.1.72', 'TCL_Ferienhaus'), options);
 
         assert.strictEqual(one.found, true);
-        assert.strictEqual(two.found, false);
-        assert.strictEqual(three.found, false);
+        // listed in the proposal, so claimed as well - that names the adapter in the device tree
+        assert.strictEqual(two.found, true);
+        assert.strictEqual(three.found, true);
         assert.strictEqual(options.newInstances.length, 1);
         assert.strictEqual(options.newInstances[0].comment.add.length, 3);
     });

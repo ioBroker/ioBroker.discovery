@@ -14,7 +14,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     const name = tools.mdnsName(device);
     options.log.debug(`Elgato Key Light detected at ${ip}`);
     // The adapter runs its own discovery and fills `native.devices` itself
-    callback(null, tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options), ip);
+    tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options);
+    callback(null, true, ip);
 }
 
 export const type = ['mdns'];

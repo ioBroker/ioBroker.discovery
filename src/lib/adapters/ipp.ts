@@ -10,9 +10,9 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     }
 
     const name = tools.mdnsName(device) || 'IPP printer';
-    // The helper reports a newly added proposal; it still appends later printer labels.
-    const added = tools.proposeSharedInstance(adapterName, `${name} (${ip})`, options);
-    callback(null, added, ip);
+    // the first printer creates the proposal, every further one is listed in it
+    tools.proposeSharedInstance(adapterName, `${name} (${ip})`, options);
+    callback(null, true, ip);
 }
 
 export const type = ['mdns'];
