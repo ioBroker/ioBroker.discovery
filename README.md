@@ -66,6 +66,7 @@ For more details and for information on how to disable the error reporting, see 
 - FHEM
 - FireTV
 - Frigate
+- FRITZ!Box security (fb-guard)
 - Fritzdect
 - Fronius
 - Frontier_silicon
@@ -287,6 +288,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (Flyor) Detect FRITZ!Box routers from their UPnP description and propose the fb-guard adapter, with the address filled in
+
 ### 5.7.0 (2026-12-12)
 * (typhosj) Detect GoodWe inverters with the WiFi/LAN dongle 2.0 over Modbus TCP (port 502) when they stay silent on UDP 8899 (#527)
 * (GermanBluefox) New discovery method "ble": it listens 30 s to Bluetooth LE advertisements - through ble-gateway if one runs, else with the controller of the host when no other adapter holds it - and proposes ble (BTHome, Xiaomi, RuuviTag), wattcycle, homekit-controller, matter, easee, nubert-sub and witmotion for the devices it recognises
