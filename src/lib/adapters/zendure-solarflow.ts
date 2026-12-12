@@ -17,11 +17,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     // One instance handles all devices and finds them itself via mDNS - but only outside the default
     // `authKey` mode: without a cloud key that one logs an error and stops before its mDNS browser starts.
     // `local` starts it without an MQTT server in 5.3.x and 6.x; `zenSDK` would be cleaner but needs 6.0.
-    callback(
-        null,
-        tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options, { connectionMode: 'local' }),
-        ip,
-    );
+    tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options, { connectionMode: 'local' });
+    callback(null, true, ip);
 }
 
 export const type = ['mdns'];

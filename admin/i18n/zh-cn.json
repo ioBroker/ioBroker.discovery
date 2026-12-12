@@ -16,7 +16,7 @@
     "Minutes between two scans": "两次扫描之间的分钟数",
     "A scan puts load on the network, five minutes is the shortest interval accepted.": "扫描会给网络带来负载，五分钟是接受的最短间隔。",
     "Methods to run": "要运行的方法",
-    "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, tr064 and SMA Speedwire only have something to say where such a device lives.": "供定时扫描和上面的按钮使用。未选择任何项时使用 mdns、ping、udp 和 upnp：serial 会打开本机的每个串口，tr064 和 SMA Speedwire 只在存在相应设备的地方才有意义。",
+    "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, ble holds the Bluetooth controller for half a minute, tr064 and SMA Speedwire only have something to say where such a device lives.": "供定时扫描和上面的按钮使用。未选择任何项时使用 mdns、ping、udp 和 upnp：serial 会打开本机的每个串口，ble 会占用蓝牙控制器半分钟，tr064 和 SMA Speedwire 只在存在相应设备的地方才有意义。",
     "Ping": "Ping",
     "Timeout of a single ping (ms)": "单次 ping 的超时（毫秒）",
     "Addresses pinged at once": "同时 ping 的地址数",

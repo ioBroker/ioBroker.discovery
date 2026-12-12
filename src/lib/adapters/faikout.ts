@@ -145,7 +145,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
             // Checked with 0.1.0 (stable), 0.2.1 and 1.0.0: 0.1.x/0.2.x have `port`, `user`, `pass`, `historyRegister`,
             // `historyInstance`; 1.0.0 keeps those and adds `brokerModus` (default "intern"), `extern*`, `moduleAddress`
             // and the `regel*` settings. Whoever fills in a `native` field here has to check it against every line.
-            finish(tools.proposeSharedInstance(adapterName, text, options));
+            tools.proposeSharedInstance(adapterName, text, options);
+            finish(true);
         },
         () => finish(false),
     );

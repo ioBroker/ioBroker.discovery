@@ -76,9 +76,8 @@ export function detect(
 
         for (const entry of seen.values()) {
             // The adapter drives every lamp through one account, so all finds land in one proposal
-            if (tools.proposeSharedInstance(adapterName, `Govee ${entry.sku} (${entry.ip})`, options)) {
-                found = true;
-            }
+            tools.proposeSharedInstance(adapterName, `Govee ${entry.sku} (${entry.ip})`, options);
+            found = true;
         }
 
         // The LAN API answers without any credential, but the adapter needs the Govee API key

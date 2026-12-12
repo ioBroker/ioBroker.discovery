@@ -83,6 +83,25 @@ describe('tools mDNS helpers', () => {
         // a device that only announced the service type falls back to its device name
         assert.strictEqual(tools.mdnsName(mdnsDevice({ PTR: { data: '_shelly._tcp.local' } }, 'x.local')), 'x');
     });
+
+    it('lists every announced name once, the one mdnsName() picks first', () => {
+        const device = mdnsDevice(
+            {
+                PTR: {
+                    name: '_http._tcp.local',
+                    data: 'Boiler._http._tcp.local',
+                    datax: ['shellyplugsg3-aabbccddeeff._http._tcp.local', 'Boiler._http._tcp.local'],
+                },
+                SRV: { name: 'Boiler._http._tcp.local' },
+            },
+            '_http._tcp.local',
+        );
+
+        assert.deepStrictEqual(tools.mdnsNames(device), ['Boiler', 'shellyplugsg3-aabbccddeeff']);
+        assert.strictEqual(tools.mdnsName(device), 'Boiler');
+        assert.deepStrictEqual(tools.mdnsNames(mdnsDevice({ PTR: { data: '_shelly._tcp.local' } })), []);
+        assert.strictEqual(tools.mdnsName(mdnsDevice({ PTR: { data: '_shelly._tcp.local' } })), '');
+    });
 });
 
 describe('shelly detection', () => {
@@ -115,6 +134,35 @@ describe('shelly detection', () => {
         assert.strictEqual(options.newInstances.length, 1);
     });
 
+    it('recognises a renamed device by its original name, whichever comes first', async () => {
+        // as heard from a Plug S Gen3 the user had called "Boiler" - its id replaced
+        const renamed = mdnsDevice(
+            {
+                PTR: {
+                    name: '_http._tcp.local',
+                    data: 'Boiler._http._tcp.local',
+                    datax: ['shellyplugsg3-aabbccddeeff._http._tcp.local', 'Boiler._http._tcp.local'],
+                },
+            },
+            '_http._tcp.local',
+        );
+        const reversed = mdnsDevice({
+            PTR: {
+                data: 'shellyplugsg3-aabbccddeeff._http._tcp.local',
+                datax: ['Boiler._http._tcp.local', 'shellyplugsg3-aabbccddeeff._http._tcp.local'],
+            },
+        });
+
+        const options = freshOptions();
+        assert.strictEqual((await detect(shelly, renamed, options, '192.168.1.64')).found, true);
+        assert.strictEqual((await detect(shelly, reversed, options, '192.168.1.65')).found, true);
+        // labelled with the name the user gave it, when that came first
+        assert.deepStrictEqual(options.newInstances[0].comment.add, [
+            'Boiler (192.168.1.64)',
+            'shellyplugsg3-aabbccddeeff (192.168.1.65)',
+        ]);
+    });
+
     it('ignores another vendor on _http._tcp', async () => {
         const options = freshOptions();
         const device = mdnsDevice({
@@ -137,13 +185,14 @@ describe('shelly detection', () => {
         const two = await detect(shelly, second, options, '192.168.1.51');
 
         assert.strictEqual(one.found, true);
+        // listed in the proposal, so claimed as well - that names the adapter in the device tree
+        assert.strictEqual(two.found, true);
         // the second device must not create a second proposal
-        assert.strictEqual(two.found, false);
         assert.strictEqual(options.newInstances.length, 1);
         assert.strictEqual(options.newInstances[0].comment.add.length, 2);
     });
 
-    it('offers a device as an addition when an instance already exists', async () => {
+    it('proposes nothing when an instance already exists, and still claims the device', async () => {
         const options = freshOptions();
         options.existingInstances.push({
             _id: 'system.adapter.shelly.0',
@@ -153,11 +202,10 @@ describe('shelly detection', () => {
 
         const { found } = await detect(shelly, mdnsDevice({ SRV: { name: 'shelly1-A4CF12.local' } }), options);
 
+        // claimed, so that the device table shows the installed adapter
         assert.strictEqual(found, true);
-        assert.strictEqual(options.newInstances.length, 1);
-        // an existing instance is extended, not re-proposed
-        assert.strictEqual(options.newInstances[0]._existing, true);
-        assert.ok(options.newInstances[0].comment.extended[0].includes('shelly1-A4CF12'));
+        // the adapter finds its devices itself - an addition to shelly.0 would change nothing
+        assert.deepStrictEqual(options.newInstances, []);
     });
 });
 

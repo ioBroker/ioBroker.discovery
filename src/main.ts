@@ -20,6 +20,7 @@ import type {
     MethodModule,
     MethodTimeoutOptions,
 } from './lib/types';
+import { receiveGatewayPacket } from './lib/ble';
 import * as discoveryStates from './lib/discovery-states';
 import * as migration from './lib/migration';
 import * as notification from './lib/notification';
@@ -208,6 +209,10 @@ class Browse implements MethodParent {
                 clearTimeout(this.timeoutProgress);
                 this.timeoutProgress = null;
             }
+            // The last count, which the cancelled timer would have written. A method that hands its
+            // devices over only at its end - ble does - would otherwise be reported with none.
+            void this.adapter.setState('devicesProgress', 100, true);
+            void this.adapter.setState('devicesFound', this.foundCount, true);
 
             const devices: DiscoveryDevice[] = [];
 
@@ -450,6 +455,11 @@ class DiscoveryAdapter extends Adapter {
             return;
         }
         switch (obj.command) {
+            case 'blePacket':
+                // ble-gateway forwards the advertisements a running BLE scan subscribed to (methods/ble.ts)
+                receiveGatewayPacket(obj.message);
+                break;
+
             case 'browse': {
                 if (obj.callback) {
                     this.log.debug('Received "browse" event');
