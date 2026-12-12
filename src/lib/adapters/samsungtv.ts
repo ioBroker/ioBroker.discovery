@@ -16,7 +16,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     options.log.debug(`Samsung TV detected at ${ip}`);
     // Note: the older `samsung` adapter is detected separately - both may be proposed.
     // The adapter scans by itself (`autoScan`), so no address has to be filled in here.
-    callback(null, tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options), ip);
+    tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options);
+    callback(null, true, ip);
 }
 
 export const type = ['mdns'];

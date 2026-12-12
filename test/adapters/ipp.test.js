@@ -98,7 +98,7 @@ describe('ipp detection', () => {
         assert.strictEqual(first.length, 1);
         assert.deepStrictEqual(first[0], [null, true, '192.168.1.50']);
         assert.strictEqual(duplicate.length, 1);
-        assert.deepStrictEqual(duplicate[0], [null, false, '192.168.1.50']);
+        assert.deepStrictEqual(duplicate[0], [null, true, '192.168.1.50']);
         assert.strictEqual(options.newInstances.length, 1);
         assert.deepStrictEqual(options.newInstances[0].comment.add, ['Office printer (192.168.1.50)']);
     });
@@ -113,7 +113,8 @@ describe('ipp detection', () => {
         );
 
         assert.deepStrictEqual(first[0], [null, true, '192.168.1.50']);
-        assert.deepStrictEqual(second[0], [null, false, '192.168.1.53']);
+        // listed in the proposal, so claimed as well - that names the adapter in the device tree
+        assert.deepStrictEqual(second[0], [null, true, '192.168.1.53']);
         assert.strictEqual(options.newInstances.length, 1);
         assert.deepStrictEqual(options.newInstances[0].comment.add, [
             'Office printer (192.168.1.50)',
@@ -137,7 +138,7 @@ describe('ipp detection', () => {
         );
 
         assert.deepStrictEqual(first[0], [null, true, '192.168.1.50']);
-        assert.deepStrictEqual(second[0], [null, false, '192.168.1.54']);
+        assert.deepStrictEqual(second[0], [null, true, '192.168.1.54']);
         assert.strictEqual(options.newInstances.length, 1);
         assert.strictEqual(options.newInstances[0]._existing, true);
         assert.deepStrictEqual(options.newInstances[0].native, {});

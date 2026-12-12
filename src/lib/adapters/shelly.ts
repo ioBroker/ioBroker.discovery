@@ -17,7 +17,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     options.log.debug(`Shelly device detected at ${ip}`);
     // The shelly adapter reaches every device through one MQTT or CoAP instance and keeps no
     // per-device address, so one instance covers the whole network.
-    callback(null, tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options), ip);
+    tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options);
+    callback(null, true, ip);
 }
 
 export const type = ['mdns'];

@@ -949,19 +949,21 @@ export function pendingProposal(options: DetectOptions, adapterName: string): Di
  * not to fill in an address but to say "devices of this kind are on the network". So the
  * first find creates one proposal and every further find is only listed in its comment.
  *
+ * Every call lists the device, so the module reports it as found whether the proposal is new or
+ * not - that is what names the adapter for every device of it in the device tree. Until 5.6 this
+ * returned whether a proposal was added, and only the first device of a proposal was claimed.
+ *
  * @param adapterName adapter to propose
  * @param label what to show for this device, e.g. `shelly1-A4CF12 (192.168.1.7)`
  * @param options the detection options
  * @param native optional `native` block for a newly created proposal
- * @returns `true` only if this call added a new proposal
  */
 export function proposeSharedInstance(
     adapterName: string,
     label: string,
     options: DetectOptions,
     native?: ProtocolData,
-): boolean {
-    const before = options.newInstances.length;
+): void {
     // A proposal this scan already made wins over findInstance(): that one looks at the
     // configured instances first and hands out a fresh deep copy on every call, so a second
     // device would end up in a second proposal instead of joining the first one.
@@ -993,8 +995,6 @@ export function proposeSharedInstance(
     if (!list.includes(label)) {
         list.push(label);
     }
-
-    return before !== options.newInstances.length;
 }
 
 /**

@@ -137,8 +137,9 @@ describe('shelly detection', () => {
         const two = await detect(shelly, second, options, '192.168.1.51');
 
         assert.strictEqual(one.found, true);
+        // listed in the proposal, so claimed as well - that names the adapter in the device tree
+        assert.strictEqual(two.found, true);
         // the second device must not create a second proposal
-        assert.strictEqual(two.found, false);
         assert.strictEqual(options.newInstances.length, 1);
         assert.strictEqual(options.newInstances[0].comment.add.length, 2);
     });

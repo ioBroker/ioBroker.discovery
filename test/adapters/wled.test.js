@@ -87,7 +87,7 @@ describe('wled detection', () => {
         const device = mdnsDevice({ data: '_wled._tcp.local' });
 
         assert.strictEqual((await detect(device, options)).found, true);
-        assert.strictEqual((await detect(device, options, '192.168.0.6')).found, false);
+        assert.strictEqual((await detect(device, options, '192.168.0.6')).found, true);
 
         assert.strictEqual(options.newInstances.length, 1);
         assert.deepStrictEqual(options.newInstances[0].comment.add, ['WLED (192.168.0.5)', 'WLED (192.168.0.6)']);

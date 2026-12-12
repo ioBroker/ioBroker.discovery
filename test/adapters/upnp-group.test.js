@@ -459,10 +459,10 @@ describe('shared proposals', () => {
             native: { bonjour: true },
         });
 
-        assert.strictEqual(tools.proposeSharedInstance('shelly', 'shellyplug-s-1 (10.0.0.5)', options), true);
+        tools.proposeSharedInstance('shelly', 'shellyplug-s-1 (10.0.0.5)', options);
         // the second device must join the first proposal instead of opening a new one -
         // findInstance() hands out a fresh copy of the configured instance on every call
-        assert.strictEqual(tools.proposeSharedInstance('shelly', 'shellyplug-s-2 (10.0.0.6)', options), false);
+        tools.proposeSharedInstance('shelly', 'shellyplug-s-2 (10.0.0.6)', options);
 
         assert.strictEqual(options.newInstances.length, 1);
         assert.deepStrictEqual(options.newInstances[0].comment.extended, [

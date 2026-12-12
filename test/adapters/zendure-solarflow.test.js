@@ -77,7 +77,8 @@ describe('zendure-solarflow detection', () => {
         );
 
         assert.strictEqual(one.found, true);
-        assert.strictEqual(two.found, false);
+        // listed in the proposal, so claimed as well - that names the adapter in the device tree
+        assert.strictEqual(two.found, true);
         assert.strictEqual(options.newInstances.length, 1);
         assert.strictEqual(options.newInstances[0].comment.add.length, 2);
     });

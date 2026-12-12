@@ -56,8 +56,7 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
             proposal.comment.text =
                 'Switch on Bluetooth in the controller settings and enter the WiFi or Thread network, then pair the device';
         }
-        // claimed whenever it is listed, as with the other modules of type ble (ble.proposeDevice())
-        return callback(null, !!proposal, ip);
+        return callback(null, true, ip);
     }
 
     const commissionable = tools.hasMdnsService(device, COMMISSIONABLE);
@@ -78,7 +77,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
 
     // The matter adapter is the controller for the whole fabric and keeps no device list in
     // `native` - one instance covers every node, pairing happens inside the adapter.
-    callback(null, tools.proposeSharedInstance(adapterName, describe(device, ip), options), ip);
+    tools.proposeSharedInstance(adapterName, describe(device, ip), options);
+    callback(null, true, ip);
 }
 
 export const type = ['mdns', 'ble'];
