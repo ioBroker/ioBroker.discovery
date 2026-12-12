@@ -146,7 +146,7 @@
                         "upnp"
                     ],
                     "label": "Methods to run",
-                    "help": "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, tr064 and SMA Speedwire only have something to say where such a device lives.",
+                    "help": "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, ble holds the Bluetooth controller for half a minute, tr064 and SMA Speedwire only have something to say where such a device lives.",
                     "xs": 12,
                     "sm": 12,
                     "md": 12,

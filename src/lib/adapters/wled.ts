@@ -14,11 +14,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     options.log.debug(`WLED detected at ${ip}`);
     // One instance finds every WLED on the network itself and keeps them as device objects,
     // nothing in `native` says which devices it has
-    callback(
-        null,
-        tools.proposeSharedInstance(adapterName, `${tools.mdnsName(device) || 'WLED'} (${ip})`, options),
-        ip,
-    );
+    tools.proposeSharedInstance(adapterName, `${tools.mdnsName(device) || 'WLED'} (${ip})`, options);
+    callback(null, true, ip);
 }
 
 export const type = ['mdns'];

@@ -14,7 +14,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     const name = tools.mdnsName(device);
     options.log.debug(`HomeWizard Energy device detected at ${ip}`);
     // `native` is empty by design - the adapter discovers and manages its devices itself
-    callback(null, tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options), ip);
+    tools.proposeSharedInstance(adapterName, name ? `${name} (${ip})` : ip, options);
+    callback(null, true, ip);
 }
 
 export const type = ['mdns'];

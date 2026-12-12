@@ -16,7 +16,7 @@
     "Minutes between two scans": "Minutes between two scans",
     "A scan puts load on the network, five minutes is the shortest interval accepted.": "A scan puts load on the network, five minutes is the shortest interval accepted.",
     "Methods to run": "Methods to run",
-    "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, tr064 and SMA Speedwire only have something to say where such a device lives.": "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, tr064 and SMA Speedwire only have something to say where such a device lives.",
+    "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, ble holds the Bluetooth controller for half a minute, tr064 and SMA Speedwire only have something to say where such a device lives.": "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, ble holds the Bluetooth controller for half a minute, tr064 and SMA Speedwire only have something to say where such a device lives.",
     "Ping": "Ping",
     "Timeout of a single ping (ms)": "Timeout of a single ping (ms)",
     "Addresses pinged at once": "Addresses pinged at once",

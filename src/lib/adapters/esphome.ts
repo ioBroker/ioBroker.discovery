@@ -20,7 +20,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     options.log.debug(`ESPHome device detected at ${ip}`);
     // The adapter has `autodiscovery` switched on by default and keeps no device list of its
     // own in `native`, so one instance is enough for every node.
-    callback(null, tools.proposeSharedInstance(adapterName, `${details} (${ip})`, options), ip);
+    tools.proposeSharedInstance(adapterName, `${details} (${ip})`, options);
+    callback(null, true, ip);
 }
 
 export const type = ['mdns'];
