@@ -93,16 +93,15 @@ describe('wled detection', () => {
         assert.deepStrictEqual(options.newInstances[0].comment.add, ['WLED (192.168.0.5)', 'WLED (192.168.0.6)']);
     });
 
-    it('offers a find as an addition to a configured instance, whatever its native holds', async () => {
+    it('proposes nothing next to a configured instance, whatever its native holds', async () => {
         for (const devices of [undefined, [], { old: { ip: '10.0.0.9' } }]) {
             const options = freshOptions([
                 { _id: 'system.adapter.wled.0', common: { name: 'wled' }, native: { devices } },
             ]);
-            await detect(mdnsDevice({ data: '_wled._tcp.local' }), options);
+            const { found } = await detect(mdnsDevice({ data: '_wled._tcp.local' }), options);
 
-            assert.strictEqual(options.newInstances.length, 1);
-            assert.strictEqual(options.newInstances[0]._id, 'system.adapter.wled.0');
-            assert.deepStrictEqual(options.newInstances[0].comment.extended, ['WLED (192.168.0.5)']);
+            assert.strictEqual(found, true);
+            assert.deepStrictEqual(options.newInstances, []);
         }
     });
 

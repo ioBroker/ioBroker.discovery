@@ -144,7 +144,7 @@ describe('shelly detection', () => {
         assert.strictEqual(options.newInstances[0].comment.add.length, 2);
     });
 
-    it('offers a device as an addition when an instance already exists', async () => {
+    it('proposes nothing when an instance already exists, and still claims the device', async () => {
         const options = freshOptions();
         options.existingInstances.push({
             _id: 'system.adapter.shelly.0',
@@ -154,11 +154,10 @@ describe('shelly detection', () => {
 
         const { found } = await detect(shelly, mdnsDevice({ SRV: { name: 'shelly1-A4CF12.local' } }), options);
 
+        // claimed, so that the device table shows the installed adapter
         assert.strictEqual(found, true);
-        assert.strictEqual(options.newInstances.length, 1);
-        // an existing instance is extended, not re-proposed
-        assert.strictEqual(options.newInstances[0]._existing, true);
-        assert.ok(options.newInstances[0].comment.extended[0].includes('shelly1-A4CF12'));
+        // the adapter finds its devices itself - an addition to shelly.0 would change nothing
+        assert.deepStrictEqual(options.newInstances, []);
     });
 });
 

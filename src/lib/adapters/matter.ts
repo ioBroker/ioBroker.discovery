@@ -47,7 +47,14 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
             return callback(null, false, ip);
         }
         options.log.debug(`Matter device waiting to be commissioned over Bluetooth at ${ip}`);
-        tools.proposeSharedInstance(adapterName, ble.deviceLabel(device, 'Matter device (Bluetooth)'), options);
+        // waits to be commissioned, which the controller does not do by itself - offered next to an instance too
+        tools.proposeSharedInstance(
+            adapterName,
+            ble.deviceLabel(device, 'Matter device (Bluetooth)'),
+            options,
+            undefined,
+            true,
+        );
         const proposal = tools.pendingProposal(options, adapterName);
         // The controller commissions over Bluetooth only when that is switched on in its settings and
         // it knows the WiFi or Thread network to hand over (src/matter/ControllerNode.ts:231-243 of
@@ -77,7 +84,9 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
 
     // The matter adapter is the controller for the whole fabric and keeps no device list in
     // `native` - one instance covers every node, pairing happens inside the adapter.
-    tools.proposeSharedInstance(adapterName, describe(device, ip), options);
+    // A commissionable node waits for the user to pair it - offered next to a configured instance
+    // too, unlike the devices of the other shared adapters, which find their devices themselves.
+    tools.proposeSharedInstance(adapterName, describe(device, ip), options, undefined, commissionable);
     callback(null, true, ip);
 }
 
