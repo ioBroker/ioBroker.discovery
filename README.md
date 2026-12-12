@@ -83,6 +83,7 @@ For more details and for information on how to disable the error reporting, see 
 - Huawei SUN2000 (sun2000, sun2000-modbus)
 - Hyperion.NG
 - iiyama ProLite displays
+- IKEA DIRIGERA hub (dirigera)
 - InfluxDB
 - IOmeter
 - IPP/IPPS network printers (ipp)
@@ -264,6 +265,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (typhosj) Detect the IKEA DIRIGERA hub from its `_ihsp._tcp` mDNS announcement and propose one dirigera instance per hub, with its address filled in - pairing is done in the instance settings
+
 ### 5.6.0 (2026-11-26)
 * (GermanBluefox) Fixed crash of sma-em detection (addMembership EADDRINUSE) when several interfaces share the same IPv4 address (#513)
 * (@Schimi1983) Detect OpenDTU from its `_opendtu._tcp` mDNS announcement and propose one opendtu instance per OpenDTU, with its address filled in. The address is checked first, so an mDNS reflector never ends up as the OpenDTU's address
