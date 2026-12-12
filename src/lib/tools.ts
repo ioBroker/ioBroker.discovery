@@ -909,21 +909,38 @@ export function hasMdnsService(device: DiscoveryDevice, service: string): boolea
 }
 
 /**
- * The most speaking name a device announced over mDNS, or an empty string.
+ * Every name a device announced over mDNS, the most speaking first: SRV, A, then PTR.
+ *
+ * A device can announce more than one: a Shelly the user renamed answers with the name it was
+ * given and with its original `shellyplugsg3-...` side by side, and which of the two comes first
+ * depends on the packet that arrived first. A module that recognises a device by its name has to
+ * look at all of them.
  *
  * @param device the device as delivered by the mdns method
  */
-export function mdnsName(device: DiscoveryDevice): string {
+export function mdnsNames(device: DiscoveryDevice): string[] {
     const candidates = [
         ...mdnsValues(device, 'SRV', 'name'),
         ...mdnsValues(device, 'A', 'name'),
         ...mdnsValues(device, 'PTR', 'data'),
         typeof device._name === 'string' ? device._name : '',
     ];
-    const name = candidates.find(v => v && !v.startsWith('_'));
-    // An SRV or PTR record names an instance as `<name>._<service>._<proto>.local`, so the
-    // service part starts at the first `._` and is not part of the name.
-    return (name || '').replace(/\.local\.?$/i, '').replace(/\._[^.]+\._(tcp|udp)$/i, '');
+    const names = candidates
+        .filter(v => v && !v.startsWith('_'))
+        // An SRV or PTR record names an instance as `<name>._<service>._<proto>.local`, so the
+        // service part starts at the first `._` and is not part of the name.
+        .map(v => v.replace(/\.local\.?$/i, '').replace(/\._[^.]+\._(tcp|udp)$/i, ''))
+        .filter(Boolean);
+    return [...new Set(names)];
+}
+
+/**
+ * The most speaking name a device announced over mDNS, or an empty string.
+ *
+ * @param device the device as delivered by the mdns method
+ */
+export function mdnsName(device: DiscoveryDevice): string {
+    return mdnsNames(device)[0] || '';
 }
 
 /**
