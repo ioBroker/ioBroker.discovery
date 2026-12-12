@@ -201,7 +201,7 @@ describe('openepaperlink detection', () => {
 
             const { found } = await detect(options);
 
-            assert.strictEqual(found, false);
+            assert.strictEqual(found, true);
             assert.strictEqual(options.newInstances.length, 1);
             assert.deepStrictEqual(options.newInstances[0].native.aps, [{ host: '192.0.2.10' }, { host: '127.0.0.1' }]);
             assert.strictEqual(options.newInstances[0].comment.add.length, 2);
