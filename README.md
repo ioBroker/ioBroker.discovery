@@ -165,6 +165,7 @@ For more details and for information on how to disable the error reporting, see 
 - Stiebel-Eltron/Tecalor ISG (plus)
 - Sungrow hybrid inverters behind a WiNet-S/WiNet-S2 module (sungrow-local)
 - Synology
+- Theben CONEXA 3.0 Smart Meter Gateway (conexa)
 - TP-Link Tapo
 - TR-064
 - Trådfri
@@ -290,6 +291,7 @@ Your device is not found? How to add the detection for an adapter is described i
 ## Changelog
 ### **WORK IN PROGRESS**
 * (Flyor) Detect FRITZ!Box routers from their UPnP description and propose the fb-guard adapter, with the address filled in
+* (ChristianPeymann) Detect Theben CONEXA 3.0 gateways via their HTTPS/Digest fingerprint and propose a conexa instance with the gateway address prefilled
 
 ### 5.7.0 (2026-12-12)
 * (typhosj) Detect GoodWe inverters with the WiFi/LAN dongle 2.0 over Modbus TCP (port 502) when they stay silent on UDP 8899 (#527)
