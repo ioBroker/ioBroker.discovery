@@ -130,6 +130,7 @@ For more details and for information on how to disable the error reporting, see 
 - Onkyo
 - ONVIF cameras
 - OpenDTU for Hoymiles inverters (opendtu, when mDNS is switched on in OpenDTU)
+- OpenEPaperLink access points (openepaperlink)
 - OpenHAB
 - OpenKNX
 - Philips HUE
@@ -294,6 +295,7 @@ Your device is not found? How to add the detection for an adapter is described i
 * (Flyor) Detect FRITZ!Box routers from their UPnP description and propose the fb-guard adapter, with the address filled in
 * (ChristianPeymann) Detect Theben CONEXA 3.0 gateways via their HTTPS/Digest fingerprint and propose a conexa instance with the gateway address prefilled
 * (Azador) Detect Epson projectors from their answer to the ESC/VP.net connect request on port 3629 and propose one epson-esc-vp21 instance per projector
+* (@slimline33) Detect OpenEPaperLink access points from a read-only `GET /sysinfo` on port 80 (they announce nothing via mDNS or SSDP) and propose one openepaperlink instance with the access points in `native.aps`
 
 ### 5.7.0 (2026-12-12)
 * (typhosj) Detect GoodWe inverters with the WiFi/LAN dongle 2.0 over Modbus TCP (port 502) when they stay silent on UDP 8899 (#527)
