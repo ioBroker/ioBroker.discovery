@@ -48,12 +48,35 @@ export interface DiscoveryDevice {
     _mdns?: ProtocolData;
     /** Result of the reverse DNS lookup */
     _dns?: { hostnames?: string[] | null };
+    /** Everything the BLE method heard from this address, see `lib/ble.ts` */
+    _ble?: BleAdvertisement;
     /** Names of the detection modules that claimed this device during the last scan */
     _detected?: string[];
     /** Cached body of the UPnP `LOCATION` document, filled by `tools.getLocationDesc()` */
     _locationDesc?: string;
     w_locationDesc?: string;
     [key: string]: any;
+}
+
+/**
+ * What the BLE method heard from one address during a scan, merged over all its packets.
+ * Binary fields are HEX strings - the form ble-gateway forwards them in.
+ */
+export interface BleAdvertisement {
+    /** Lower case MAC, `aa:bb:cc:dd:ee:ff`; on macOS, which reports no addresses, the peripheral id */
+    address: string;
+    /** `public` or `random` as noble reports it; only a public address carries a meaningful OUI */
+    addressType?: string;
+    connectable?: boolean;
+    /** Signal strength of the last packet, in dBm */
+    rssi?: number;
+    localName?: string;
+    /** Manufacturer specific data, starting with the company id (little endian) */
+    manufacturerData?: string;
+    /** Service data, the UUIDs normalized by `ble.normalizeUuid()` (`fcd2`, not `0000fcd2-...`) */
+    serviceData: { uuid: string; data: string }[];
+    /** Advertised services, normalized the same way */
+    serviceUuids: string[];
 }
 
 /** Devices collected during a scan, grouped by device type */

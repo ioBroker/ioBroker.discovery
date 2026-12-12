@@ -20,6 +20,7 @@ import type {
     MethodModule,
     MethodTimeoutOptions,
 } from './lib/types';
+import { receiveGatewayPacket } from './lib/ble';
 import * as discoveryStates from './lib/discovery-states';
 import * as migration from './lib/migration';
 import * as notification from './lib/notification';
@@ -450,6 +451,11 @@ class DiscoveryAdapter extends Adapter {
             return;
         }
         switch (obj.command) {
+            case 'blePacket':
+                // ble-gateway forwards the advertisements a running BLE scan subscribed to (methods/ble.ts)
+                receiveGatewayPacket(obj.message);
+                break;
+
             case 'browse': {
                 if (obj.callback) {
                     this.log.debug('Received "browse" event');

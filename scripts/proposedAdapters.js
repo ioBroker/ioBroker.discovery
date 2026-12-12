@@ -12,9 +12,10 @@
  * the adapter is in the repository *this* installation uses is decided at run time, against the
  * active repository - see `src/lib/repository.ts`.
  *
- * The names are not listed anywhere, they are read from the two helpers every proposal goes
- * through: `tools.getNextInstanceID(name, options)` (the `_id` of a new proposal) and
- * `tools.proposeSharedInstance(name, ...)`. The TypeScript checker resolves their first argument,
+ * The names are not listed anywhere, they are read from the helpers every proposal goes through:
+ * `tools.getNextInstanceID(name, options)` (the `_id` of a new proposal),
+ * `tools.proposeSharedInstance(name, ...)` and, for the devices heard over Bluetooth,
+ * `ble.proposeDevice(name, ...)`. The TypeScript checker resolves their first argument,
  * so `const adapterName = 'shelly'` counts as well as a literal. An argument it cannot resolve to
  * one or more string literals is an error in its own right: the check would otherwise go blind
  * for that module without anybody noticing.
@@ -36,10 +37,10 @@ const ts = require('typescript');
 const LATEST_REPOSITORY = 'https://raw.githubusercontent.com/ioBroker/ioBroker.repositories/master/sources-dist.json';
 
 /** The helpers whose first argument is the name of the proposed adapter */
-const HELPERS = ['getNextInstanceID', 'proposeSharedInstance'];
+const HELPERS = ['getNextInstanceID', 'proposeSharedInstance', 'proposeDevice'];
 
 /** Where the helpers are defined - their own parameter is no proposal */
-const HELPER_SOURCE = path.join('src', 'lib', 'tools.ts');
+const HELPER_SOURCES = [path.join('src', 'lib', 'tools.ts'), path.join('src', 'lib', 'ble.ts')];
 
 const ROOT = path.join(__dirname, '..');
 
@@ -66,7 +67,7 @@ function proposedAdapters(rootDir = ROOT) {
 
     for (const sourceFile of program.getSourceFiles()) {
         const file = path.relative(rootDir, sourceFile.fileName);
-        if (sourceFile.isDeclarationFile || !file.startsWith(`src${path.sep}`) || file === HELPER_SOURCE) {
+        if (sourceFile.isDeclarationFile || !file.startsWith(`src${path.sep}`) || HELPER_SOURCES.includes(file)) {
             continue;
         }
         const visit = node => {

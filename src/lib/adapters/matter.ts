@@ -1,3 +1,4 @@
+import * as ble from '../ble';
 import * as tools from '../tools';
 import type { DetectCallback, DetectOptions, DiscoveryDevice } from '../types';
 
@@ -10,6 +11,22 @@ const adapterName = 'matter';
 //                  otherwise every Apple TV or Google hub would propose the matter adapter
 const COMMISSIONABLE = '_matterc._udp';
 const OPERATIONAL = '_matter._tcp';
+
+/**
+ * A device waiting to be commissioned over Bluetooth advertises service data of the Matter service
+ * `fff6`, 8 bytes long, and takes connections - the test of matter.js itself
+ * (packages/nodejs-ble/src/NobleBleClient.ts:185-195, MatterBle.SERVICE_UUID_SHORT in
+ * packages/protocol/src/ble/BleConsts.ts). `connectable` is missing in the packets of an older
+ * ble-gateway, so only an explicit `false` rules a device out.
+ */
+const MATTER_BLE_SERVICE = 'fff6';
+
+export const gatewayFilters: ble.GatewayFilter[] = [{ serviceUuids: [MATTER_BLE_SERVICE] }];
+
+function isCommissionableOverBle(device: DiscoveryDevice): boolean {
+    const data = ble.serviceData(device, MATTER_BLE_SERVICE);
+    return data?.length === 8 && device._ble?.connectable !== false;
+}
 
 /**
  * Build the label from the TXT record the device announced.
@@ -25,6 +42,24 @@ function describe(device: DiscoveryDevice, ip: string): string {
 }
 
 export function detect(ip: string, device: DiscoveryDevice, options: DetectOptions, callback: DetectCallback): void {
+    if (device._type === 'ble') {
+        if (!isCommissionableOverBle(device)) {
+            return callback(null, false, ip);
+        }
+        options.log.debug(`Matter device waiting to be commissioned over Bluetooth at ${ip}`);
+        const before = options.newInstances.length;
+        tools.proposeSharedInstance(adapterName, ble.deviceLabel(device, 'Matter device (Bluetooth)'), options);
+        const proposal = tools.pendingProposal(options, adapterName);
+        // The controller commissions over Bluetooth only when that is switched on in its settings and
+        // it knows the WiFi or Thread network to hand over (src/matter/ControllerNode.ts:231-243 of
+        // ioBroker.matter) - the switch lives in the object matter.N.controller, not in native.
+        if (proposal?.comment && !proposal.comment.text) {
+            proposal.comment.text =
+                'Switch on Bluetooth in the controller settings and enter the WiFi or Thread network, then pair the device';
+        }
+        return callback(null, before !== options.newInstances.length, ip);
+    }
+
     const commissionable = tools.hasMdnsService(device, COMMISSIONABLE);
     const operational = tools.hasMdnsService(device, OPERATIONAL);
 
@@ -46,5 +81,5 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     callback(null, tools.proposeSharedInstance(adapterName, describe(device, ip), options), ip);
 }
 
-export const type = ['mdns'];
+export const type = ['mdns', 'ble'];
 export const timeout = 1500;

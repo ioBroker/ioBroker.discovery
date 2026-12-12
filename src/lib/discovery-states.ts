@@ -61,7 +61,14 @@ export function deviceChannelName(device: DiscoveryDevice): string {
  */
 export function deviceStateRows(device: DiscoveryDevice, now: number): DeviceStateRow[] {
     return [
-        { key: 'address', label: 'Address', type: 'string', role: 'info.ip', value: device._addr },
+        {
+            key: 'address',
+            label: 'Address',
+            type: 'string',
+            // a device heard over Bluetooth is filed under its MAC address
+            role: device._type === 'ble' ? 'info.mac' : 'info.ip',
+            value: device._addr,
+        },
         { key: 'name', label: 'Name', type: 'string', role: 'info.name', value: device._name || device._addr },
         { key: 'type', label: 'Device type', type: 'string', role: 'text', value: device._type || 'ip' },
         { key: 'source', label: 'Found by', type: 'string', role: 'text', value: device._source || '' },

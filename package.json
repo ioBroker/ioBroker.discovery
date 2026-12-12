@@ -16,6 +16,7 @@
     "iot"
   ],
   "optionalDependencies": {
+    "@stoprocent/noble": "^2.8.0",
     "mdns-discovery": "^0.2.6",
     "serialport": "^13.0.0"
   },
