@@ -150,6 +150,45 @@ describe('openepaperlink detection', () => {
             assert.strictEqual(options.newInstances.length, 0);
         });
 
+        it('extends an instance that lists a different access point', async function () {
+            this.timeout(5000);
+            const configured = {
+                _id: 'system.adapter.openepaperlink.0',
+                common: { name: 'openepaperlink' },
+                native: { aps: [{ host: '192.0.2.10', key: 'hall' }], pollSec: 30 },
+            };
+            const options = freshOptions([configured]);
+
+            const { found } = await detect(options);
+
+            assert.strictEqual(found, true);
+            assert.strictEqual(options.newInstances.length, 1);
+            const extension = options.newInstances[0];
+            assert.strictEqual(extension._id, 'system.adapter.openepaperlink.0');
+            assert.strictEqual(extension._existing, true);
+            assert.deepStrictEqual(extension.native.aps, [{ host: '192.0.2.10', key: 'hall' }, { host: '127.0.0.1' }]);
+            assert.strictEqual(extension.native.pollSec, 30);
+            assert.ok(extension.comment.extended[0].includes('127.0.0.1'));
+            assert.deepStrictEqual(
+                configured.native.aps,
+                [{ host: '192.0.2.10', key: 'hall' }],
+                'the configured instance stays as it is',
+            );
+        });
+
+        it('extends an instance without access points', async function () {
+            this.timeout(5000);
+            const options = freshOptions([
+                { _id: 'system.adapter.openepaperlink.0', common: { name: 'openepaperlink' }, native: {} },
+            ]);
+
+            const { found } = await detect(options);
+
+            assert.strictEqual(found, true);
+            assert.strictEqual(options.newInstances.length, 1);
+            assert.deepStrictEqual(options.newInstances[0].native.aps, [{ host: '127.0.0.1' }]);
+        });
+
         it('adds a second access point to the same proposal', async function () {
             this.timeout(5000);
             const options = freshOptions();

@@ -39,10 +39,16 @@ function addAp(ip: string, info: ProtocolData, options: DetectOptions): boolean 
     const alias = typeof info.alias === 'string' ? info.alias.trim() : '';
     const version = typeof info.buildversion === 'string' ? ` ${info.buildversion}` : '';
     const label = `OpenEPaperLink AP${version} ${alias ? `${alias} (${ip})` : ip}`;
-    // One instance serves all access points: they are listed in native.aps (host, key optional)
+    // One instance serves all access points: they are listed in native.aps (host, key optional).
+    // The proposal may be a new instance, the copy of a configured one (_existing) or one this scan
+    // already made; the adapter searches for access points only on request, so each of them gets the address.
     const added = tools.proposeSharedInstance(adapterName, label, options, { aps: [{ host: ip }] });
     const proposal = tools.pendingProposal(options, adapterName);
-    if (proposal && !proposal._existing && !hasAp(proposal, ip)) {
+    if (proposal && !hasAp(proposal, ip)) {
+        proposal.native ||= {};
+        if (!Array.isArray(proposal.native.aps)) {
+            proposal.native.aps = [];
+        }
         proposal.native.aps.push({ host: ip });
     }
     return added;
