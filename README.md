@@ -124,6 +124,7 @@ For more details and for information on how to disable the error reporting, see 
 - Onkyo
 - ONVIF cameras
 - OpenDTU for Hoymiles inverters (opendtu, when mDNS is switched on in OpenDTU)
+- OpenEPaperLink access points (openepaperlink)
 - OpenHAB
 - OpenKNX
 - Philips HUE
@@ -264,6 +265,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (@slimline33) Detect OpenEPaperLink access points from a read-only `GET /sysinfo` on port 80 (they announce nothing via mDNS or SSDP) and propose one openepaperlink instance with the access points in `native.aps`
+
 ### 5.6.0 (2026-11-26)
 * (GermanBluefox) Fixed crash of sma-em detection (addMembership EADDRINUSE) when several interfaces share the same IPv4 address (#513)
 * (@Schimi1983) Detect OpenDTU from its `_opendtu._tcp` mDNS announcement and propose one opendtu instance per OpenDTU, with its address filled in. The address is checked first, so an mDNS reflector never ends up as the OpenDTU's address
