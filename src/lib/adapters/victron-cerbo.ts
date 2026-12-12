@@ -38,8 +38,9 @@ function detect(ip: string, device: DiscoveryDevice, options: DetectOptions, cal
 
                 resolved = true;
 
-                // Check if instance already exists for this host
-                const instance = tools.findInstance(options, adapterName, obj => obj.native.host === address);
+                // Check if instance already exists for this host. The adapter keeps the address of the
+                // GX device in `mqttHost` - it has since 0.0.1 (io-package.json of ioBroker.victron-cerbo)
+                const instance = tools.findInstance(options, adapterName, obj => obj.native.mqttHost === address);
                 if (instance) {
                     options.log.debug(`${adapterName}: instance already exists for ${address}`);
                     callback(null, false, ip);
@@ -54,7 +55,7 @@ function detect(ip: string, device: DiscoveryDevice, options: DetectOptions, cal
                         title: `Victron Cerbo GX (${address})`,
                     },
                     native: {
-                        host: address,
+                        mqttHost: address,
                     },
                     comment: {
                         add: [`Victron Cerbo GX (${hostname} / ${address})`],

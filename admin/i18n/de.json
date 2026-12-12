@@ -16,7 +16,7 @@
     "Minutes between two scans": "Minuten zwischen zwei Suchläufen",
     "A scan puts load on the network, five minutes is the shortest interval accepted.": "Ein Suchlauf belastet das Netz; fünf Minuten sind der kürzeste zulässige Abstand.",
     "Methods to run": "Auszuführende Methoden",
-    "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, tr064 and SMA Speedwire only have something to say where such a device lives.": "Gilt für den zeitgesteuerten Suchlauf und für den Knopf oben. Nichts ausgewählt bedeutet mdns, ping, udp und upnp: serial öffnet jeden seriellen Port dieses Hosts, tr064 und SMA Speedwire haben nur dort etwas zu melden, wo ein solches Gerät steht.",
+    "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, ble holds the Bluetooth controller for half a minute, tr064 and SMA Speedwire only have something to say where such a device lives.": "Gilt für den zeitgesteuerten Suchlauf und für den Knopf oben. Nichts ausgewählt bedeutet mdns, ping, udp und upnp: serial öffnet jeden seriellen Port dieses Hosts, ble belegt den Bluetooth-Controller eine halbe Minute lang, tr064 und SMA Speedwire haben nur dort etwas zu melden, wo ein solches Gerät steht.",
     "Ping": "Ping",
     "Timeout of a single ping (ms)": "Zeitlimit eines einzelnen Pings (ms)",
     "Addresses pinged at once": "Gleichzeitig angepingte Adressen",

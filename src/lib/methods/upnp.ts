@@ -11,34 +11,26 @@ function discoverUpnp(self: MethodInstance): void {
     try {
         UPnPClient ||= require('node-ssdp').Client;
     } catch (e) {
-        console.error(`Cannot init discoverUpnp: ${e.message}`);
-        self.done.bind(self);
-        return;
+        return self.done(`Cannot init discoverUpnp: ${e.message}`);
     }
 
+    // Since node-ssdp 5 one client does both: it sends the M-SEARCH and listens on UDP 1900 for
+    // the NOTIFY messages (advertise-alive). The second client with sourcePort 1900 that version 4
+    // needed for that would now deliver every NOTIFY twice.
     let client = new UPnPClient();
-    // needed to receive multicast packages on udp 1900
-    let multicast_client = new UPnPClient({ sourcePort: 1900 });
 
     self.close = (): void => {
-        if (client) {
-            client.stop();
-            client = null;
-        }
-        if (multicast_client) {
-            multicast_client.stop();
-            multicast_client = null;
-        }
+        // cleared first: a stop() during the start calls the start callback with an error at once
+        const closing = client;
+        client = null;
+        closing?.stop();
     };
     self.setTimeout(self.timeout);
 
-    multicast_client.on('advertise-alive', (headers: ProtocolData, rinfo: RemoteInfo): any =>
+    client.on('advertise-alive', (headers: ProtocolData, rinfo: RemoteInfo): any =>
         self.parseMessage(headers, 0, rinfo),
     );
     client.on('response', (headers: ProtocolData, statusCode: unknown, rinfo: RemoteInfo): any =>
-        self.parseMessage(headers, statusCode, rinfo),
-    );
-    multicast_client.on('response', (headers: ProtocolData, statusCode: unknown, rinfo: RemoteInfo): any =>
         self.parseMessage(headers, statusCode, rinfo),
     );
 
@@ -72,16 +64,20 @@ function discoverUpnp(self: MethodInstance): void {
     };
 
     client.on('error', self.done.bind(self));
-    multicast_client.on('error', self.done.bind(self));
     self.adapter.log.info('Discovering UPnP devices...');
-    self.adapter.log.debug('Discover Test 2');
-    try {
-        multicast_client.start();
+    // Since node-ssdp 6 a failed start() whose error nobody takes ends the process, so it always
+    // gets a callback. It fails when UDP 1900 cannot be bound, e.g. because another program holds
+    // it without address reuse; node-ssdp has closed its sockets again by then.
+    client.start((err?: Error | null): void => {
+        if (!client) {
+            return; // closed before the start was done
+        }
+        if (err) {
+            client = null;
+            return self.done(`Cannot start UPnP discovery: ${err.message}`);
+        }
         client.search('ssdp:all');
-    } catch (e) {
-        console.error(`Cannot start discoverUpnp: ${e.message}`);
-        self.done.bind(self);
-    }
+    });
 }
 
 export const browse = discoverUpnp;

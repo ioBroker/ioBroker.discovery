@@ -16,7 +16,7 @@
     "Minutes between two scans": "Хвилин між пошуками",
     "A scan puts load on the network, five minutes is the shortest interval accepted.": "Сканування створює навантаження на мережу, п'ять хвилин - це найкоротший прийнятний інтервал.",
     "Methods to run": "Методи для запуску",
-    "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, tr064 and SMA Speedwire only have something to say where such a device lives.": "Використовується запланованим пошуком і кнопкою вище. Якщо нічого не вибрано, беруться mdns, ping, udp та upnp: serial відкриває кожен послідовний порт цього хоста, а tr064 і SMA Speedwire мають сенс лише там, де стоїть такий пристрій.",
+    "Used by the scheduled scan and by the button above. Nothing selected falls back to mdns, ping, udp and upnp: serial opens every serial port of this host, ble holds the Bluetooth controller for half a minute, tr064 and SMA Speedwire only have something to say where such a device lives.": "Використовується запланованим пошуком і кнопкою вище. Якщо нічого не вибрано, беруться mdns, ping, udp та upnp: serial відкриває кожен послідовний порт цього хоста, ble займає контролер Bluetooth на пів хвилини, а tr064 і SMA Speedwire мають сенс лише там, де стоїть такий пристрій.",
     "Ping": "Ping",
     "Timeout of a single ping (ms)": "Тайм-аут одного пінгу (мс)",
     "Addresses pinged at once": "Адрес пінгується одночасно",

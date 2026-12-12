@@ -53,8 +53,9 @@ src/
   lib/adapter-config.d.ts  typed this.config, mirrors io-package.json native
   lib/tools.ts             helpers used by the detection modules
   lib/words.ts             translation dictionary
-  lib/methods/*.ts         11 discovery methods
-  lib/adapters/*.ts        160 detection modules
+  lib/methods/*.ts         12 discovery methods (methods/ble/scan.ts is the noble process of `ble`)
+  lib/adapters/*.ts        173 detection modules
+  lib/ble.ts               what the BLE method hears, and the helpers of the modules of type `ble`
   lib/discovery-states.ts  the decisions behind the device tree and the scheduled scan
   lib/notification.ts      what a scheduled scan tells the user about, and in which words
   lib/repository.ts        which detection modules a scan runs - those of the active repository
@@ -78,7 +79,7 @@ English text to all eleven files when a new one appears.
 
 ### Entry Point: src/main.ts
 
-`DiscoveryAdapter extends utils.Adapter`. It listens for five messages:
+`DiscoveryAdapter extends utils.Adapter`. It listens for five messages from admin, and one from ble-gateway:
 
 - **`browse`**: runs a full network discovery scan and answers when it is over
 - **`listMethods`**: returns available discovery methods (the raw modules, for the admin discovery dialog)
@@ -87,6 +88,7 @@ English text to all eleven files when a new one appears.
   the settings cannot use `browse`
 - **`getNotificationSchema`** (also as `admin:getNotificationSchema`): the detail view of the notification a
   scheduled scan raises, as a jsonConfig panel - see `lib/notification.ts`
+- **`blePacket`**: an advertisement ble-gateway forwards to a running BLE scan, see "Bluetooth" below
 
 The device tab asks for nothing: its component reads `system.discovery` itself. There was a `getFoundDevices`
 message that answered with a ready-made HTML table for a `textSendTo` control - it is gone, together with
@@ -114,7 +116,7 @@ Two things happen around a scan besides writing `system.discovery`:
   dialog go through `discoveryStates.autoDetectMethods()`, which never answers with "every method": an empty
   selection falls back to `DEFAULT_AUTO_DETECT_METHODS` (`mdns`, `ping`, `udp`, `upnp`). `serial`, `tr064` and
   `speedwire` are deliberately not in it - the first opens every serial port of the host, the other two only find
-  their own vendor. The `browse` message of the admin discovery dialog is not affected and still takes `null` for
+  their own vendor, and neither is `ble`. The `browse` message of the admin discovery dialog is not affected and still takes `null` for
   a full scan.
 
 ### Nobody watches a scheduled scan
@@ -178,7 +180,7 @@ the two does not matter. The probe gives a connection 500 ms, like `tools.testPo
 
 ### Discovery Methods (`src/lib/methods/`)
 
-11 method modules (ping, upnp, mdns, tr064, udp, serial, speedwire, wifi-mi-light, hf-lpb100, vbus, bambulab) plus a ping helper in `methods/ping/`. Each exports:
+12 method modules (ping, upnp, mdns, tr064, udp, serial, speedwire, wifi-mi-light, hf-lpb100, vbus, bambulab, ble) plus a ping helper in `methods/ping/` and the scan process of ble in `methods/ble/`. Each exports:
 
 - `browse(self)` - receives a `MethodInstance` wrapper with `addDevice()`, `done()`, `updateProgress()`, timeout helpers
 - `source` - method identifier string
@@ -197,9 +199,31 @@ user - and the scan would otherwise report the whole range as offline without a 
 A refused connection counts as a find, so a closed port is not a wasted probe. `pingFallbackTcp` and
 `pingFallbackPorts` switch it, `test/ping-fallback.test.js` covers it.
 
+#### Bluetooth
+
+`methods/ble.ts` listens 30 s and hands over one device per address, type `ble`, `_addr` the lower-case MAC,
+`_ble` everything heard from it merged over all packets (`BleAdvertisement`, binary fields as hex). Its source:
+
+- **ble-gateway**, if an instance runs (`ble.runningGateway()`): one `subscribe` per entry of
+  `ble.GATEWAY_FILTERS`, the packets come back as `blePacket` messages, `unsubscribe {}` at the end. The
+  criteria of one filter are AND-combined, so every criterion is a filter of its own; an empty one would match
+  everything and make the gateway warn.
+- **the controller of the host**, with the optional `@stoprocent/noble` in a forked process (`methods/ble/scan.ts`),
+  only when `ble.controllerUsers()` finds nobody holding it: noble resets the controller when it starts. That
+  reads the used-resource registry of js-controller 8 (`getHostUsedResources('bluetooth')`, the same as the ble
+  adapter does), before 8 the alive states of the adapters that scan permanently.
+
+A detection module of type `ble` reads `device._ble` with the helpers of `lib/ble.ts` (`companyId`,
+`serviceData`, `localName`, `macAddress`, ...), proposes through `ble.proposeDevice()` (new instance, earlier
+proposal or extension of a configured one, in one place) and **exports `gatewayFilters`**: what it looks for,
+each entry also in `GATEWAY_FILTERS` - `test/ble.test.js` checks both directions. The list cannot be collected
+at run time, the modules are loaded only after the methods are done. `scripts/proposedAdapters.js` knows
+`proposeDevice` as a proposing helper. Covered by `test/ble.test.js` and `test/adapters/ble-group.test.js`, whose
+advertisements are partly real ones heard by the method.
+
 ### Detection Modules (`src/lib/adapters/`)
 
-160 modules, each detecting a specific device/service type. Each exports:
+173 modules, each detecting a specific device/service type. Each exports:
 
 - `detect(ip, device, options, callback)` - tests if a device matches; adds to `options.newInstances` if found
 - `type` - string or array of device types to match against (e.g. `['ip']`, `['upnp']`, `'serial'`, `'advice'`)
@@ -213,7 +237,7 @@ Modules are auto-loaded from `build/lib/adapters/` by filename. The `options` ob
 Two checks keep discovery from proposing an adapter that cannot be installed:
 
 - **At build time** `scripts/proposedAdapters.js` reads every name a module can propose - the first argument of
-  `tools.getNextInstanceID()` and `tools.proposeSharedInstance()`, resolved by the TypeScript checker - and fails
+  `tools.getNextInstanceID()`, `tools.proposeSharedInstance()` and `ble.proposeDevice()`, resolved by the TypeScript checker - and fails
   when one is not in the **latest** repository (`sources-dist.json` of ioBroker.repositories). It is the
   `check-proposed-adapters` job of `test-and-release.yml`, which the deploy needs, and the weekly
   `check-proposed-adapters.yml`, which opens, updates and closes an issue. Latest, not stable: a detection may
@@ -247,7 +271,7 @@ Key helpers used by the detection modules:
 - ESLint uses `@iobroker/eslint-config` flat config; only the JSDoc rules are disabled
 - Tests use `@iobroker/testing` with mocha and **`node:assert`** - do not add an assertion library
 - HTTP goes through `axios` or the `node:http` helpers in `tools.ts`; `request` must not come back
-- Optional dependencies (`serialport`, `mdns-discovery`) are `require()`d lazily with a graceful fallback
+- Optional dependencies (`serialport`, `mdns-discovery`, `@stoprocent/noble`) are `require()`d lazily with a graceful fallback
 
 ## Known bugs kept during the TypeScript refactoring
 

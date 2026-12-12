@@ -909,21 +909,38 @@ export function hasMdnsService(device: DiscoveryDevice, service: string): boolea
 }
 
 /**
- * The most speaking name a device announced over mDNS, or an empty string.
+ * Every name a device announced over mDNS, the most speaking first: SRV, A, then PTR.
+ *
+ * A device can announce more than one: a Shelly the user renamed answers with the name it was
+ * given and with its original `shellyplugsg3-...` side by side, and which of the two comes first
+ * depends on the packet that arrived first. A module that recognises a device by its name has to
+ * look at all of them.
  *
  * @param device the device as delivered by the mdns method
  */
-export function mdnsName(device: DiscoveryDevice): string {
+export function mdnsNames(device: DiscoveryDevice): string[] {
     const candidates = [
         ...mdnsValues(device, 'SRV', 'name'),
         ...mdnsValues(device, 'A', 'name'),
         ...mdnsValues(device, 'PTR', 'data'),
         typeof device._name === 'string' ? device._name : '',
     ];
-    const name = candidates.find(v => v && !v.startsWith('_'));
-    // An SRV or PTR record names an instance as `<name>._<service>._<proto>.local`, so the
-    // service part starts at the first `._` and is not part of the name.
-    return (name || '').replace(/\.local\.?$/i, '').replace(/\._[^.]+\._(tcp|udp)$/i, '');
+    const names = candidates
+        .filter(v => v && !v.startsWith('_'))
+        // An SRV or PTR record names an instance as `<name>._<service>._<proto>.local`, so the
+        // service part starts at the first `._` and is not part of the name.
+        .map(v => v.replace(/\.local\.?$/i, '').replace(/\._[^.]+\._(tcp|udp)$/i, ''))
+        .filter(Boolean);
+    return [...new Set(names)];
+}
+
+/**
+ * The most speaking name a device announced over mDNS, or an empty string.
+ *
+ * @param device the device as delivered by the mdns method
+ */
+export function mdnsName(device: DiscoveryDevice): string {
+    return mdnsNames(device)[0] || '';
 }
 
 /**
@@ -949,52 +966,59 @@ export function pendingProposal(options: DetectOptions, adapterName: string): Di
  * not to fill in an address but to say "devices of this kind are on the network". So the
  * first find creates one proposal and every further find is only listed in its comment.
  *
+ * Once an instance of the adapter is configured, nothing is proposed: it finds the devices itself,
+ * and there is nothing in its `native` a proposal could add. Until 5.6 an extension of it was
+ * proposed instead - admin applies one by writing the instance back as it was, so all it did was
+ * sit in the list and in the badge of the discovery button. `offerToConfigured` keeps that
+ * extension for a device that waits for the user, which the adapter does not take on by itself.
+ *
+ * The module reports the device as found either way - also when the device only joins a proposal,
+ * or when the adapter is configured already: that is what names the adapter for every device in
+ * the device tree, and the device table shows whether it is installed. Until 5.6 the helper
+ * returned whether a proposal was added, and only the first device of a proposal was claimed.
+ *
  * @param adapterName adapter to propose
  * @param label what to show for this device, e.g. `shelly1-A4CF12 (192.168.1.7)`
  * @param options the detection options
  * @param native optional `native` block for a newly created proposal
- * @returns `true` only if this call added a new proposal
+ * @param offerToConfigured list the device also when an instance is configured, as an addition to
+ *   it - for a device that waits for the user, like a Matter device waiting to be commissioned
  */
 export function proposeSharedInstance(
     adapterName: string,
     label: string,
     options: DetectOptions,
     native?: ProtocolData,
-): boolean {
-    const before = options.newInstances.length;
-    // A proposal this scan already made wins over findInstance(): that one looks at the
-    // configured instances first and hands out a fresh deep copy on every call, so a second
-    // device would end up in a second proposal instead of joining the first one.
+    offerToConfigured = false,
+): void {
+    const configured = options.existingInstances.some(existing => existing.common?.name === adapterName);
+    if (configured && !offerToConfigured) {
+        return;
+    }
+
+    // A proposal this scan already made wins over findInstance(): that one hands out a fresh copy
+    // of the configured instance on every call, so a second device would end up in a second
+    // proposal instead of joining the first one.
     let instance = pendingProposal(options, adapterName);
-
     if (!instance) {
-        instance = findInstance(options, adapterName);
-
-        if (!instance) {
-            instance = {
-                _id: getNextInstanceID(adapterName, options),
-                common: { name: adapterName },
-                native: native || {},
-                comment: { add: [] },
-            };
-            options.newInstances.push(instance);
-        } else if (instance._existing) {
-            // Already configured: offer the find as an addition to the existing instance
-            options.newInstances.push(instance);
-        }
+        instance = (configured && findInstance(options, adapterName)) || {
+            _id: getNextInstanceID(adapterName, options),
+            common: { name: adapterName },
+            native: native || {},
+            comment: { add: [] },
+        };
+        options.newInstances.push(instance);
     }
 
     instance.comment ||= {};
     if (instance.comment.ack) {
         instance.comment.ack = false;
     }
-    // `add` on a fresh proposal, `extended` when we are adding to an existing instance
+    // `add` on a fresh proposal, `extended` on an addition to a configured instance
     const list: string[] = instance.comment.add || (instance.comment.extended ||= []);
     if (!list.includes(label)) {
         list.push(label);
     }
-
-    return before !== options.newInstances.length;
 }
 
 /**

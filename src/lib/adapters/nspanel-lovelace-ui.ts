@@ -127,7 +127,7 @@ function addPanel(ip: string, info: PanelInfo, certain: boolean, options: Detect
     }
 
     // One instance drives every panel, so all finds of a scan collect in one proposal
-    const added = tools.proposeSharedInstance(adapterName, label, options, { panels: [] });
+    tools.proposeSharedInstance(adapterName, label, options, { panels: [] });
 
     const instance = tools.pendingProposal(options, adapterName);
     if (instance && !instance._existing) {
@@ -141,7 +141,7 @@ function addPanel(ip: string, info: PanelInfo, certain: boolean, options: Detect
         ];
     }
 
-    return added;
+    return true;
 }
 
 export function detect(ip: string, device: DiscoveryDevice, options: DetectOptions, callback: DetectCallback): void {

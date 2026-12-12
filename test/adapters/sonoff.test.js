@@ -155,8 +155,8 @@ describe('sonoff detection', () => {
             const second = await detect(options, '127.0.0.1');
 
             assert.strictEqual(first.found, true);
+            assert.strictEqual(second.found, true);
             // the sonoff adapter is one broker for every Tasmota, so no second proposal
-            assert.strictEqual(second.found, false);
             assert.strictEqual(options.newInstances.length, 1);
         } finally {
             await close(server);

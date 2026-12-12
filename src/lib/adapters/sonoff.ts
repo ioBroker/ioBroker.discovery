@@ -93,7 +93,8 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
             ? `Tasmota ${ip} (web interface is password protected)`
             : [info.name || 'Tasmota', info.topic && `topic ${info.topic}`, ip].filter(Boolean).join(', ');
 
-        finish(tools.proposeSharedInstance(adapterName, label, options));
+        tools.proposeSharedInstance(adapterName, label, options);
+        finish(true);
     });
 }
 
