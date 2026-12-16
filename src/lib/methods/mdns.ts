@@ -1,3 +1,5 @@
+import { createSocket } from 'node:dgram';
+import { createMdnsResolver } from '../mdns';
 import type { DiscoveryDevice, MethodInstance, ProtocolData } from '../types';
 
 let Mdns;
@@ -40,6 +42,7 @@ export function browse(this: MethodInstance, self: MethodInstance): void {
             '_touch-able._udp',
             '_coap._udp.local', // used to discover tradfri devices
             '_dhnap._tcp.local', // used to discover mydlink devices
+            '_beaver._tcp.local', // MHI WF-RAC WLAN modules
             'venus.local', // For Victron devices
             // Service types below were read out of the respective adapter's own discovery code
             '_shelly._tcp.local', // Shelly generation 2 and newer; generation 1 answers on _http._tcp
@@ -64,9 +67,50 @@ export function browse(this: MethodInstance, self: MethodInstance): void {
         ],
         find: '*',
         broadcast: false,
+        // Ask for multicast replies; cross-subnet reflectors may not answer QU
+        // (unicast-response) questions used by mdns-discovery by default.
+        q: { class: 1 },
     });
 
     mdns.noQuestions = true;
+
+    // mdns-discovery binds to a unicast interface address, which misses multicast
+    // replies from reflectors on Linux. Keep its queries/parser, but receive on
+    // the wildcard address and select the interface for multicast membership.
+    mdns.prepare = (interfaceIp: string): void => {
+        const client = createSocket({ type: 'udp4', reuseAddr: true });
+        client.on('message', mdns.onMessage.bind(mdns));
+        client.on('error', error => self.log.debug(`mDNS on ${interfaceIp}: ${error.message}`));
+        client.on('listening', () => {
+            client.addMembership(mdns.options.ip, interfaceIp);
+            client.setMulticastInterface(interfaceIp);
+            client.setMulticastTTL(64);
+            const names = mdns.options.q.name;
+            for (const name of Array.isArray(names) ? names : [names]) {
+                mdns.options.q.name = name;
+                const payload = mdns.getPayload();
+                client.send(payload, mdns.options.port, mdns.options.ip);
+            }
+            mdns.options.q.name = names;
+        });
+        client.bind(mdns.options.port, '0.0.0.0');
+        mdns.clients.push(client);
+    };
+
+    // PTR -> SRV target -> A identifies each unit. Packet sender addresses can
+    // instead belong to a reflector, and SRV/A records often live in additionals.
+    const resolve = createMdnsResolver(device => {
+        if (self.addDevice(device) === 'halt') {
+            self.done();
+        }
+    });
+    if (typeof mdns.onPacket === 'function') {
+        const onPacket = mdns.onPacket.bind(mdns);
+        mdns.onPacket = (packet: ProtocolData, sender: ProtocolData): void => {
+            onPacket(packet, sender);
+            resolve(packet);
+        };
+    }
     self.setTimeout(self.timeout, { timeout: false });
 
     this.log.info('Discovering mDNS devices...');

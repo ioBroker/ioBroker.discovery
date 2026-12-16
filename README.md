@@ -109,6 +109,7 @@ For more details and for information on how to disable the error reporting, see 
 - MAX! CUL (Serial)
 - McLighting
 - MegaD
+- Mitsubishi Heavy Industries Air-Conditioner (WF-RAC)
 - Mi Home Smarthome
 - Miele
 - Miele Cloud Service
@@ -292,6 +293,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (hacki11) Discover MHI WF-RAC units via `_beaver._tcp` and add them to new or existing mhi-wfrac device lists
+
 ### 5.8.0 (2026-12-12)
 * (Flyor) Detect FRITZ!Box routers from their UPnP description and propose the fb-guard adapter, with the address filled in
 * (ChristianPeymann) Detect Theben CONEXA 3.0 gateways via their HTTPS/Digest fingerprint and propose a conexa instance with the gateway address prefilled
