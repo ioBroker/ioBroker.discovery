@@ -5,6 +5,19 @@
  * `tools.translate(options.language, 'Please enter the password')`.
  */
 const systemDictionary: Record<string, Record<string, string>> = {
+    'pfSense: install the REST API package, create an API key, then enter it in the instance settings': {
+        en: 'Install the pfSense REST API package (pfrest.org) and create an API key under System > REST API > Keys. Then enter the key in the instance settings, press "Read certificate fingerprint" and enable the instance.',
+        de: 'Das pfSense-REST-API-Paket (pfrest.org) installieren und unter System > REST API > Keys einen API-Schlüssel anlegen. Dann den Schlüssel in den Instanzeinstellungen eintragen, "Zertifikats-Fingerabdruck auslesen" drücken und die Instanz aktivieren.',
+        ru: 'Установите пакет pfSense REST API (pfrest.org) и создайте API-ключ в System > REST API > Keys. Затем введите ключ в настройках экземпляра, нажмите "Считать отпечаток сертификата" и включите экземпляр.',
+        pt: 'Instale o pacote pfSense REST API (pfrest.org) e crie uma chave de API em System > REST API > Keys. Depois introduza a chave nas definições da instância, prima "Ler impressão digital do certificado" e ative a instância.',
+        nl: 'Installeer het pfSense REST API-pakket (pfrest.org) en maak een API-sleutel aan onder System > REST API > Keys. Vul daarna de sleutel in bij de instantie-instellingen, klik op "Certificaatvingerafdruk lezen" en schakel de instantie in.',
+        fr: "Installez le paquet pfSense REST API (pfrest.org) et créez une clé API sous System > REST API > Keys. Saisissez ensuite la clé dans les paramètres de l'instance, cliquez sur \"Lire l'empreinte digitale du certificat\" et activez l'instance.",
+        it: "Installa il pacchetto pfSense REST API (pfrest.org) e crea una chiave API in System > REST API > Keys. Poi inserisci la chiave nelle impostazioni dell'istanza, premi \"Leggi l'impronta digitale del certificato\" e attiva l'istanza.",
+        es: 'Instale el paquete pfSense REST API (pfrest.org) y cree una clave de API en System > REST API > Keys. Después introduzca la clave en los ajustes de la instancia, pulse "Leer huella digital del certificado" y active la instancia.',
+        pl: 'Zainstaluj pakiet pfSense REST API (pfrest.org) i utwórz klucz API w System > REST API > Keys. Następnie wpisz klucz w ustawieniach instancji, naciśnij "Przeczytaj odcisk palca certyfikatu" i włącz instancję.',
+        'zh-cn':
+            '安装 pfSense REST API 软件包（pfrest.org），并在 System > REST API > Keys 下创建 API 密钥。然后在实例设置中输入密钥，点击 "读取证书指纹" 并启用实例。',
+    },
     'E-Mail': {
         en: 'E-Mail',
         de: 'E-Mail',

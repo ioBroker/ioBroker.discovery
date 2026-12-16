@@ -134,6 +134,7 @@ For more details and for information on how to disable the error reporting, see 
 - OpenEPaperLink access points (openepaperlink)
 - OpenHAB
 - OpenKNX
+- pfSense firewalls (pfsense, web GUI on https port 443)
 - Philips HUE
 - Pi-hole
 - Ping
@@ -295,6 +296,7 @@ Your device is not found? How to add the detection for an adapter is described i
 ## Changelog
 ### **WORK IN PROGRESS**
 * (GermanBluefox) Detect Samsung TVs with Tizen (2016 and newer) from their Samsung UPnP answer, confirmed with a read-only `GET /api/v2/` on port 8001, and propose one samsung_tizen instance per TV with address, protocol, port and MAC address filled in - pairing is done in the instance settings
+* (AlanSRU) Detect pfSense firewalls from the login page of their web GUI (https on port 443, the pfSense script and login form) and propose a pfsense instance with the address filled in, switched off until the REST API package is installed and the API key is entered in its settings. A firewall answering on several addresses (CARP VIPs) is proposed once, recognised by its certificate
 
 ### 5.8.0 (2026-12-12)
 * (Flyor) Detect FRITZ!Box routers from their UPnP description and propose the fb-guard adapter, with the address filled in
