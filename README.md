@@ -145,6 +145,7 @@ For more details and for information on how to disable the error reporting, see 
 - Reolink cameras
 - Resol / VBus
 - RFLink (Serial 57600baud)
+- Samsung TVs with Tizen (samsung_tizen)
 - SamsungTV
 - Schwörer VentCube
 - Shelly
@@ -295,6 +296,7 @@ Your device is not found? How to add the detection for an adapter is described i
 ## Changelog
 ### **WORK IN PROGRESS**
 * (hacki11) Discover MHI WF-RAC units via `_beaver._tcp` and add them to new or existing mhi-wfrac device lists
+* (GermanBluefox) Detect Samsung TVs with Tizen (2016 and newer) from their Samsung UPnP answer, confirmed with a read-only `GET /api/v2/` on port 8001, and propose one samsung_tizen instance per TV with address, protocol, port and MAC address filled in - pairing is done in the instance settings
 
 ### 5.8.0 (2026-12-12)
 * (Flyor) Detect FRITZ!Box routers from their UPnP description and propose the fb-guard adapter, with the address filled in
