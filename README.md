@@ -134,6 +134,7 @@ For more details and for information on how to disable the error reporting, see 
 - OpenEPaperLink access points (openepaperlink)
 - OpenHAB
 - OpenKNX
+- OpenWA WhatsApp REST server (openwa, on its default port 2785)
 - Philips HUE
 - Pi-hole
 - Ping
@@ -294,6 +295,7 @@ Your device is not found? How to add the detection for an adapter is described i
 -->
 ## Changelog
 ### **WORK IN PROGRESS**
+* (ThorstenBoettler) Detect OpenWA WhatsApp REST servers from their public, read-only `GET /api/health/ready` answer on port 2785 and propose the openwa adapter with the server URL filled in - API key and session are asked in the dialog
 * (GermanBluefox) Detect Samsung TVs with Tizen (2016 and newer) from their Samsung UPnP answer, confirmed with a read-only `GET /api/v2/` on port 8001, and propose one samsung_tizen instance per TV with address, protocol, port and MAC address filled in - pairing is done in the instance settings
 
 ### 5.8.0 (2026-12-12)
