@@ -115,6 +115,7 @@ For more details and for information on how to disable the error reporting, see 
 - Miele@home appliances, local (miele-local)
 - Mikrotik
 - MiLight bridge (v6)
+- Mi Home vacuum robots of Xiaomi, Roborock, Dreame and Viomi (mihome-vacuum)
 - Möhlenhoff Alpha 2 floor heating base station (alpha2)
 - Mpd
 - Musiccast
@@ -296,6 +297,7 @@ Your device is not found? How to add the detection for an adapter is described i
 ## Changelog
 ### **WORK IN PROGRESS**
 * (ThorstenBoettler) Detect OpenWA WhatsApp REST servers from their public, read-only GET /api/health/ready answer on port 2785 and propose the openwa adapter with the server URL filled in - the session is asked in the dialog, the API key is entered in the instance settings
+* (GermanBluefox) Detect vacuum robots of Xiaomi, Roborock, Dreame and Viomi from their `_miio._udp` mDNS announcement and propose one mihome-vacuum instance per robot, with address and model filled in - the token comes from the Xiaomi Cloud login in the instance settings
 * (GermanBluefox) Detect Samsung TVs with Tizen (2016 and newer) from their Samsung UPnP answer, confirmed with a read-only `GET /api/v2/` on port 8001, and propose one samsung_tizen instance per TV with address, protocol, port and MAC address filled in - pairing is done in the instance settings
 
 ### 5.8.0 (2026-12-12)
