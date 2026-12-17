@@ -96,7 +96,7 @@ For more details and for information on how to disable the error reporting, see 
 - Jellyfin media servers (jellyfin)
 - Keba KeContact P30
 - KLF-200
-- KNX (disabled actually)
+- KNX IP gateways with tunnelling (knx)
 - Kodi
 - LaMetric
 - LGTV
@@ -301,6 +301,7 @@ Your device is not found? How to add the detection for an adapter is described i
 * (AlanSRU) Detect OPNsense firewalls from the login page of their web GUI (https on port 443, title and theme path) and propose an opnsense instance with the address filled in, switched off until the API key is entered in its settings. A firewall answering on several addresses (CARP VIPs) is proposed once, recognised by its certificate
 * (AlanSRU) Detect pfSense firewalls from the login page of their web GUI (https on port 443, the pfSense script and login form) and propose a pfsense instance with the address filled in, switched off until the REST API package is installed and the API key is entered in its settings. A firewall answering on several addresses (CARP VIPs) is proposed once, recognised by its certificate
 * (ThorstenBoettler) Detect OpenWA WhatsApp REST servers from their public, read-only `GET /api/health/ready` answer on port 2785 and propose the openwa adapter with the server URL filled in - the session is asked in the dialog, the API key is entered in the instance settings
+* (GermanBluefox) KNX: find the gateways with a KNXnet/IP search request to 224.0.23.12, as openknx does, instead of a connect request to 255.255.255.255 - Linux refused that with `EACCES` on every scan, and where it went out it would have opened a tunnel on every gateway. The detection had been switched off by an early callback and proposes knx instances again, one per gateway that offers tunnelling (#504)
 
 ### 5.9.0 (2026-12-17)
 * (GermanBluefox) Detect vacuum robots of Xiaomi, Roborock, Dreame and Viomi from their `_miio._udp` mDNS announcement and propose one mihome-vacuum instance per robot, with address and model filled in - the token comes from the Xiaomi Cloud login in the instance settings
