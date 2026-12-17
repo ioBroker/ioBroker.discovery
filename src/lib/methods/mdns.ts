@@ -40,6 +40,7 @@ export function browse(this: MethodInstance, self: MethodInstance): void {
             '_touch-able._udp',
             '_coap._udp.local', // used to discover tradfri devices
             '_dhnap._tcp.local', // used to discover mydlink devices
+            '_beaver._tcp.local', // MHI WF-RAC WLAN modules
             'venus.local', // For Victron devices
             // Service types below were read out of the respective adapter's own discovery code
             '_shelly._tcp.local', // Shelly generation 2 and newer; generation 1 answers on _http._tcp
