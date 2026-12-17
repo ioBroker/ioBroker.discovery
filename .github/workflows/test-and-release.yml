@@ -53,7 +53,8 @@ jobs:
       - name: Compare the proposed adapters with the latest repository
         run: node scripts/proposedAdapters.js
 
-  # Runs adapter tests on all supported node versions and OSes
+  # Runs adapter tests on all supported node versions, on Linux and Windows.
+  # No macOS: its hosted runners are too scarce, the jobs were cancelled before they started and blocked PRs and releases.
   adapter-tests:
     if: contains(github.event.head_commit.message, '[skip ci]') == false
 
@@ -65,7 +66,7 @@ jobs:
       fail-fast: false
       matrix:
         node-version: [22.x, 24.x, 26.x]
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - uses: ioBroker/testing-action-adapter@v1
