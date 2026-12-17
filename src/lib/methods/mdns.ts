@@ -61,6 +61,7 @@ export function browse(this: MethodInstance, self: MethodInstance): void {
             '_snapmaker._tcp.local', // Snapmaker U1; TXT machine_type identifies the model, SRV is MQTT
             '_androidtvremote2._tcp.local', // Android TV Remote Service (SHIELD, Google TV), ioBroker.androidtv
             '_ihsp._tcp.local', // IKEA DIRIGERA hub, the type ioBroker.dirigera and lpgera/dirigera query
+            '_miio._udp.local', // miIO devices (Xiaomi, Roborock, Dreame, Viomi); the instance name carries the model
         ],
         find: '*',
         broadcast: false,
