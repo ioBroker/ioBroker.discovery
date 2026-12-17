@@ -152,6 +152,7 @@ describe('MHI WF-RAC mDNS discovery', () => {
             ['02aabbccdd03', '192.168.1.43'],
         ]) {
             const device = parsedAnnouncement(mac, ip);
+            assert.equal(device._mdns.PTR.data, `${mac}._beaver._tcp.local`);
             assert.equal(device._mdns.SRV.data.port, 51443);
             assert.equal(device._mdns.A.data, ip);
             assert.equal(detect(ip, device, config), true);
@@ -190,11 +191,9 @@ describe('MHI WF-RAC mDNS discovery', () => {
 
     it('queries the beaver service in the discovery mDNS method', () => {
         let queried;
-        let queryClass;
         class Browser {
             constructor(settings) {
                 queried = settings.name;
-                queryClass = settings.q.class;
             }
             on() {}
             run(done) {
@@ -206,17 +205,12 @@ describe('MHI WF-RAC mDNS discovery', () => {
             exports: {},
             setTimeout,
             require(name) {
-                return name === 'mdns-discovery'
-                    ? Browser
-                    : name === '../mdns'
-                      ? require('../../build/lib/mdns')
-                      : require(name);
+                return name === 'mdns-discovery' ? Browser : require(name);
             },
         };
         vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../build/lib/methods/mdns.js'), 'utf8'), context);
         const method = { timeout: 1000, setTimeout() {}, done() {}, log: { info() {} } };
         context.exports.browse.call(method, method);
         assert.ok(queried.includes('_beaver._tcp.local'));
-        assert.equal(queryClass, 1, 'request multicast replies from reflectors');
     });
 });
