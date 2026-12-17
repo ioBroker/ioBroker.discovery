@@ -296,7 +296,7 @@ Your device is not found? How to add the detection for an adapter is described i
 -->
 ## Changelog
 ### **WORK IN PROGRESS**
-* (hacki11) Discover MHI WF-RAC units via `_beaver._tcp` and add them to new or existing mhi-wfrac device lists
+* (hacki11) Discover Mitsubishi Heavy Industries WF-RAC units via `_beaver._tcp` and add them to new or existing mhi-wfrac device lists
 
 ### 5.9.0 (2026-12-17)
 * (GermanBluefox) Detect vacuum robots of Xiaomi, Roborock, Dreame and Viomi from their `_miio._udp` mDNS announcement and propose one mihome-vacuum instance per robot, with address and model filled in - the token comes from the Xiaomi Cloud login in the instance settings
