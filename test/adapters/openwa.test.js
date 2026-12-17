@@ -52,7 +52,7 @@ describe('openwa detection', function () {
 
     after(done => server.close(done));
 
-    it('proposes an instance with the server URL and asks for API key and session', async () => {
+    it('proposes an instance with the server URL, asks only for the session and points to the API key', async () => {
         answer = OPENWA_READY;
         const options = freshOptions();
         const { found } = await detect(options);
@@ -62,10 +62,12 @@ describe('openwa detection', function () {
         assert.strictEqual(p._id, 'system.adapter.openwa.0');
         assert.deepStrictEqual(p.native, { serverIp: 'http://127.0.0.1:2785' });
         assert.deepStrictEqual(p.comment.add, ['OpenWA', IP]);
+        // apiToken is encrypted in openwa - the dialog must not write it to native in plain text
         assert.deepStrictEqual(
             p.comment.inputs.map(i => i.name),
-            ['native.apiToken', 'native.sessionID'],
+            ['native.sessionID'],
         );
+        assert.match(p.comment.text, /API key/);
     });
 
     it('skips a server that already has an instance', async () => {
