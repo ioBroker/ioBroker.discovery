@@ -136,6 +136,8 @@ For more details and for information on how to disable the error reporting, see 
 - OpenHAB
 - OpenKNX
 - OpenWA WhatsApp REST server (openwa, on its default port 2785)
+- OPNsense firewalls (opnsense, web GUI on https port 443)
+- pfSense firewalls (pfsense, web GUI on https port 443)
 - Philips HUE
 - Pi-hole
 - Ping
@@ -296,6 +298,9 @@ Your device is not found? How to add the detection for an adapter is described i
 -->
 ## Changelog
 ### **WORK IN PROGRESS**
+* (AlanSRU) Detect OPNsense firewalls from the login page of their web GUI (https on port 443, title and theme path) and propose an opnsense instance with the address filled in, switched off until the API key is entered in its settings. A firewall answering on several addresses (CARP VIPs) is proposed once, recognised by its certificate
+* (AlanSRU) Detect pfSense firewalls from the login page of their web GUI (https on port 443, the pfSense script and login form) and propose a pfsense instance with the address filled in, switched off until the REST API package is installed and the API key is entered in its settings. A firewall answering on several addresses (CARP VIPs) is proposed once, recognised by its certificate
+
 ### 5.9.0 (2026-12-17)
 * (ThorstenBoettler) Detect OpenWA WhatsApp REST servers from their public, read-only GET /api/health/ready answer on port 2785 and propose the openwa adapter with the server URL filled in - the session is asked in the dialog, the API key is entered in the instance settings
 * (GermanBluefox) Detect vacuum robots of Xiaomi, Roborock, Dreame and Viomi from their `_miio._udp` mDNS announcement and propose one mihome-vacuum instance per robot, with address and model filled in - the token comes from the Xiaomi Cloud login in the instance settings
