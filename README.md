@@ -298,7 +298,7 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
-### **WORK IN PROGRESS**
+### 5.10.0 (2026-12-17)
 * (hacki11) Discover Mitsubishi Heavy Industries WF-RAC units via `_beaver._tcp` and add them to new or existing mhi-wfrac device lists
 * (AlanSRU) Detect OPNsense firewalls from the login page of their web GUI (https on port 443, title and theme path) and propose an opnsense instance with the address filled in, switched off until the API key is entered in its settings. A firewall answering on several addresses (CARP VIPs) is proposed once, recognised by its certificate
 * (AlanSRU) Detect pfSense firewalls from the login page of their web GUI (https on port 443, the pfSense script and login form) and propose a pfsense instance with the address filled in, switched off until the REST API package is installed and the API key is entered in its settings. A firewall answering on several addresses (CARP VIPs) is proposed once, recognised by its certificate
@@ -333,10 +333,6 @@ Your device is not found? How to add the detection for an adapter is described i
 * (Schimi1983) Detect Android TV / Google TV devices (NVIDIA SHIELD, Google TV, Android TV sets) from their `_androidtvremote2._tcp` mDNS announcement and an open remote port 6466, and propose one androidtv instance with all of them as device type "standard" - pairing is done in the Devices tab of the adapter
 * (Schimi1983) Detect Jellyfin media servers by their client discovery on UDP 7359 (`who is JellyfinServer?`) and propose a jellyfin instance with the server address filled in - the API key still has to be entered
 * (SmarthomeElektroniker) Detect Sungrow WiNet-S/WiNet-S2 communication modules from their `WiNet-WebServer._http._tcp` mDNS announcement and propose a read-only sungrow-local instance with the module's address
-
-### 5.5.0 (2026-11-23)
-* (SmarthomeElektroniker) Detect Faikout (formerly Faikin) air-conditioner modules from their bare `_http._tcp` mDNS announcement and the RevK firmware footer of their start page (one `GET /`), and propose one faikout instance for all of them, with nothing pre-filled
-* (@Voodoo2man) Detect IPP and IPPS network printers from their `_ipp._tcp` / `_ipps._tcp` mDNS announcement and propose one ipp instance for all of them, with nothing pre-filled - the printers themselves are added in the Device Manager of the ipp adapter
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
