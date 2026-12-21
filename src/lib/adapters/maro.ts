@@ -79,16 +79,14 @@ export function probeCertificate(
             servername: SERVERNAME,
             ca,
             minVersion: 'TLSv1.3',
-            // Not rejected inside the handshake, so the reason can be logged; only `authorized` counts
-            rejectUnauthorized: false,
+            // rejectUnauthorized stays at its default (true): a certificate that is not from the CA or not
+            // for `maro-api` ends the handshake, and the reason arrives as an 'error'
         });
     } catch (err) {
         return finish(false, (err as Error).message);
     }
-    socket.once('secureConnect', () => {
-        const trusted = !!socket?.authorized;
-        finish(trusted, trusted ? '' : String(socket?.authorizationError || 'certificate not verified'));
-    });
+    // only reached for a verified chain and name; `authorized` is checked all the same
+    socket.once('secureConnect', () => finish(!!socket?.authorized, 'certificate not verified'));
     socket.once('error', (err: Error) => finish(false, err.message));
     socket.once('close', () => finish(false, 'connection closed'));
 }
