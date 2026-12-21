@@ -5,6 +5,18 @@
  * `tools.translate(options.language, 'Please enter the password')`.
  */
 const systemDictionary: Record<string, Record<string, string>> = {
+    'MARO: enter the API token of the machine in the instance settings': {
+        en: 'Enter the API token of the machine in the instance settings. The machine shows it under "System Settings > System Info > API Token".',
+        de: 'Den API-Token der Maschine in den Instanzeinstellungen eintragen. Die Maschine zeigt ihn unter "System Settings > System Info > API Token".',
+        ru: 'Введите API-токен машины в настройках экземпляра. Машина показывает его в разделе "System Settings > System Info > API Token".',
+        pt: 'Introduza o token da API da máquina nas definições da instância. A máquina mostra-o em "System Settings > System Info > API Token".',
+        nl: 'Vul het API-token van de machine in bij de instantie-instellingen. De machine toont het onder "System Settings > System Info > API Token".',
+        fr: 'Saisissez le jeton API de la machine dans les paramètres de l\'instance. La machine l\'affiche sous "System Settings > System Info > API Token".',
+        it: 'Inserisci il token API della macchina nelle impostazioni dell\'istanza. La macchina lo mostra in "System Settings > System Info > API Token".',
+        es: 'Introduzca el token de API de la máquina en los ajustes de la instancia. La máquina lo muestra en "System Settings > System Info > API Token".',
+        pl: 'Wpisz token API maszyny w ustawieniach instancji. Maszyna pokazuje go w "System Settings > System Info > API Token".',
+        'zh-cn': '在实例设置中输入机器的 API 令牌。机器在 "System Settings > System Info > API Token" 下显示该令牌。',
+    },
     'OPNsense: create an API key on the firewall, then enter it in the instance settings': {
         en: 'Create an API key on the firewall (System > Access > Users). Then enter key and secret in the instance settings, press "Read certificate fingerprint" and enable the instance.',
         de: 'Auf der Firewall einen API-Schlüssel anlegen (System > Zugang > Benutzer). Dann Schlüssel und Secret in den Instanzeinstellungen eintragen, "Zertifikats-Fingerabdruck auslesen" drücken und die Instanz aktivieren.',
