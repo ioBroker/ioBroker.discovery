@@ -104,6 +104,7 @@ For more details and for information on how to disable the error reporting, see 
 - Loxone
 - Lupusec
 - Luxtronik heat pump controller
+- MARO Model 1 espresso machine (maro)
 - Matter (mDNS, and devices waiting to be commissioned over Bluetooth)
 - MAX! Cube
 - MAX! CUL (Serial)
@@ -298,6 +299,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (brewtalist) Detect the MARO Model 1 espresso machine from its `_maro._tcp` mDNS announcement, confirmed by a TLS handshake against the MARO Root CA, and propose one maro instance per machine with its address filled in - the API token is entered in the instance settings
+
 ### 5.10.0 (2026-12-17)
 * (hacki11) Discover Mitsubishi Heavy Industries WF-RAC units via `_beaver._tcp` and add them to new or existing mhi-wfrac device lists
 * (AlanSRU) Detect OPNsense firewalls from the login page of their web GUI (https on port 443, title and theme path) and propose an opnsense instance with the address filled in, switched off until the API key is entered in its settings. A firewall answering on several addresses (CARP VIPs) is proposed once, recognised by its certificate
