@@ -299,6 +299,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Redundant pair of js-controller: the mode is `cold`, only the host that is the master scans the network
+
 ### 5.10.1 (2026-12-21)
 * (brewtalist) Detect the MARO Model 1 espresso machine from its `_maro._tcp` mDNS announcement, confirmed by a TLS handshake against the MARO Root CA, and propose one maro instance per machine with its address filled in - the API token is entered in the instance settings
 
