@@ -147,6 +147,7 @@ For more details and for information on how to disable the error reporting, see 
 - Plex
 - Proxmox
 - Pylontech / Pytes batteries (Serial 115200)
+- Raspberry Pi (rpi2, the host discovery runs on)
 - Reolink cameras
 - Resol / VBus
 - RFLink (Serial 57600baud)
@@ -299,6 +300,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (Garfonso) Detect a Raspberry Pi from the device tree of the host and propose the rpi2 adapter
+
 ### 5.10.1 (2026-12-21)
 * (brewtalist) Detect the MARO Model 1 espresso machine from its `_maro._tcp` mDNS announcement, confirmed by a TLS handshake against the MARO Root CA, and propose one maro instance per machine with its address filled in - the API token is entered in the instance settings
 
