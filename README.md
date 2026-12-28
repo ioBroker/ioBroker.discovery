@@ -299,6 +299,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (Garfonso) mydlink: detect the newer websocket devices (e.g. DSP-W115, DSP-W245) on `_dcp._tcp`, and HNAP devices also without their TXT record, which the mdns method does not keep. Only the instance is proposed - the adapter finds the devices itself and asks for the PIN in its device manager
+
 ### 5.10.1 (2026-12-21)
 * (brewtalist) Detect the MARO Model 1 espresso machine from its `_maro._tcp` mDNS announcement, confirmed by a TLS handshake against the MARO Root CA, and propose one maro instance per machine with its address filled in - the API token is entered in the instance settings
 
