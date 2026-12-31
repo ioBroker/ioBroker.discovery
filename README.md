@@ -301,6 +301,7 @@ Your device is not found? How to add the detection for an adapter is described i
 ## Changelog
 ### **WORK IN PROGRESS**
 * (@GermanBluefox) Redundant pair of js-controller: the mode is `cold`, only the host that is the master scans the network
+* (@GermanBluefox) Fixed: on a host with several IP addresses on one network interface, e.g. the master of a redundant pair, a scan with the method `speedwire` ended the instance with `addMembership EADDRINUSE`, and sma-em wrote a warning at every scan
 
 ### 5.10.1 (2026-12-21)
 * (brewtalist) Detect the MARO Model 1 espresso machine from its `_maro._tcp` mDNS announcement, confirmed by a TLS handshake against the MARO Root CA, and propose one maro instance per machine with its address filled in - the API token is entered in the instance settings

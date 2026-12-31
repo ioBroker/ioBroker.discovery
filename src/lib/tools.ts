@@ -59,6 +59,37 @@ export function getIP4addresses(): { name: string; ip: string }[] {
     return result;
 }
 
+/**
+ * Join a multicast group on every network interface.
+ *
+ * An interface can have several addresses, e.g. the shared one of a redundant pair of js-controller. The system knows
+ * the group per interface and refuses it for the second address with `EADDRINUSE`, but the socket gets the messages then
+ * anyway. `addMembership()` throws in the callback of `bind()`, where nobody catches it, so it would end the instance.
+ *
+ * @param socket the socket, it has to be bound
+ * @param group address of the group
+ * @param onError called for an interface that does not work
+ * @returns number of interfaces with the group
+ */
+export function joinMulticastGroup(
+    socket: Pick<udp.Socket, 'addMembership'>,
+    group: string,
+    onError?: (dev: { name: string; ip: string }, error: Error) => void,
+): number {
+    let joined = 0;
+    for (const dev of getIP4addresses()) {
+        try {
+            socket.addMembership(group, dev.ip);
+            joined++;
+        } catch (e) {
+            if (!joined || (e as NodeJS.ErrnoException).code !== 'EADDRINUSE') {
+                onError?.(dev, e as Error);
+            }
+        }
+    }
+    return joined;
+}
+
 /** Gets all IPv4 broadcast addresses this host can send to */
 export function getBroadcastAddresses(): string[] {
     const net = networkInterfaces();

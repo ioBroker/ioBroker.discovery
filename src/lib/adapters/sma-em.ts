@@ -96,28 +96,11 @@ export function detect(
         if (client !== socket) {
             return;
         }
-        const addresses = tools.getIP4addresses();
-        // several interfaces may share the same IPv4 address, join only once per address
-        const seen = new Set<string>();
-        let joined = 0;
-        for (const dev of addresses) {
-            if (seen.has(dev.ip)) {
-                continue;
-            }
-            seen.add(dev.ip);
-            debug &&
-                options.log.debug(
-                    `Listen via UDP on Device ${dev.name} with IP ${dev.ip} on Port ${MULTICAST_PORT} for Multicast IP ${MULTICAST_IP}`,
-                );
-            try {
-                socket.addMembership(MULTICAST_IP, dev.ip);
-                joined++;
-            } catch (e) {
-                options.log.warn(
-                    `sma-em: cannot join multicast group ${MULTICAST_IP} on ${dev.name} (${dev.ip}): ${(e as Error).message}`,
-                );
-            }
-        }
+        const joined = tools.joinMulticastGroup(socket, MULTICAST_IP, ({ name, ip: address }, e) =>
+            options.log.warn(
+                `sma-em: cannot join multicast group ${MULTICAST_IP} on ${name} (${address}): ${e.message}`,
+            ),
+        );
         if (!joined) {
             cleanup(ip, callback, false);
             callback = null;
