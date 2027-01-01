@@ -321,7 +321,7 @@
     "permissionError": "Error de permiso",
     "ping": "Silbido",
     "point (3.14)": "punto (3.14)",
-    "save-hint": "Haga clic en el botón \"Guardar\" para continuar ...",
+    "save-hint": "Haga clic en el botón \"Guardar\" para continuar …",
     "serial": "De serie",
     "started": "empezado",
     "step1_help1": "Presione <b> <i> \"Descubrir\" </i> </b> para buscar dispositivos en su red (¡Desactive los firewalls / sistemas de análisis de tráfico antes!)",
@@ -330,6 +330,6 @@
     "udp": "UDP",
     "upnp": "UPnP",
     "user": "Nombre de usuario",
-    "wait till installed": "instalación...",
+    "wait till installed": "instalación…",
     "wifi-mi-light": "WiFi Mi-Light"
 }
