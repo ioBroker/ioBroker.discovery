@@ -4,7 +4,7 @@
     "Start a scan now": "Запустить сканирование сейчас",
     "Runs the methods selected below. The scan keeps going after this dialog is closed.": "Выполняет выбранные ниже методы. Сканирование продолжается и после закрытия этого диалога.",
     "Scan running": "Состояние сканирования",
-    "not running": "не выполняется",
+    "not running": "не запущен",
     "running": "выполняется",
     "Searching devices": "Поиск устройств",
     "Testing devices": "Проверка устройств",
