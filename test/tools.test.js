@@ -226,7 +226,8 @@ describe('tools.joinMulticastGroup', () => {
                 1,
             );
             assert.deepStrictEqual(errors, []);
-            assert.throws(() => socket.addMembership(group, address), /EADDRINUSE/);
+            // Linux and macOS, Windows
+            assert.throws(() => socket.addMembership(group, address), /EADDRINUSE|EINVAL/);
             socket.close(done);
         });
     });

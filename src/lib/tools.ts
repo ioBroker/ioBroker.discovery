@@ -63,8 +63,9 @@ export function getIP4addresses(): { name: string; ip: string }[] {
  * Join a multicast group on every network interface.
  *
  * An interface can have several addresses, e.g. the shared one of a redundant pair of js-controller. The system knows
- * the group per interface and refuses it for the second address with `EADDRINUSE`, but the socket gets the messages then
- * anyway. `addMembership()` throws in the callback of `bind()`, where nobody catches it, so it would end the instance.
+ * the group per interface and refuses it for the second address (`EADDRINUSE`, on Windows `EINVAL`), but the socket gets
+ * the messages then anyway. `addMembership()` throws in the callback of `bind()`, where nobody catches it, so it would end
+ * the instance.
  *
  * @param socket the socket, it has to be bound
  * @param group address of the group
@@ -76,18 +77,19 @@ export function joinMulticastGroup(
     group: string,
     onError?: (dev: { name: string; ip: string }, error: Error) => void,
 ): number {
-    let joined = 0;
+    const joined = new Set<string>();
     for (const dev of getIP4addresses()) {
         try {
             socket.addMembership(group, dev.ip);
-            joined++;
+            joined.add(dev.name);
         } catch (e) {
-            if (!joined || (e as NodeJS.ErrnoException).code !== 'EADDRINUSE') {
+            const isKnown = joined.has(dev.name) || (joined.size && (e as NodeJS.ErrnoException).code === 'EADDRINUSE');
+            if (!isKnown) {
                 onError?.(dev, e as Error);
             }
         }
     }
-    return joined;
+    return joined.size;
 }
 
 /** Gets all IPv4 broadcast addresses this host can send to */
