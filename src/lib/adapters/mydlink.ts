@@ -28,7 +28,7 @@ function addDevice(ip: string, device: DiscoveryDevice, options: DetectOptions, 
         name: 'native.devices.0.pin',
         def: '',
         type: 'password', // text, checkbox, number, select, password. Select requires
-        title: `PIN for ${device.ip}`, // see translation in words.js
+        title: `PIN for ${device.ip}`,
     };
     device.pollInterval = 30000;
     device.pinNotEncrypted = true;

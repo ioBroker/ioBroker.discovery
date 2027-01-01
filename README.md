@@ -10,13 +10,13 @@
 [![Downloads](https://img.shields.io/npm/dm/iobroker.discovery.svg)](https://www.npmjs.com/package/iobroker.discovery)
 **Detect devices with all known methods.**
 
-This is a special adapter that tries to find all possible devices that can be reachable from the iobroker host.
-Just now it can detect via ping, UPnP (serial planned).
+The adapter searches the network and the interfaces of the ioBroker host for devices and services and proposes adapter
+instances for them. It searches with ping, UPnP, mDNS, UDP broadcasts, serial ports, Bluetooth LE, TR-064 and SMA Speedwire.
 
 **This adapter uses Sentry libraries to automatically report exceptions and code errors to the developers.** 
 For more details and for information on how to disable the error reporting, see [Sentry-Plugin Documentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry)! Sentry reporting is used starting with js-controller 3.0.
 
-## Actually supported
+## Currently supported
 
 ### Automatically Discovered
 
@@ -41,7 +41,7 @@ For more details and for information on how to disable the error reporting, see 
 - CUL / culfw (Serial)
 - Daikin climate control
 - deConz
-- Denon /Marantz
+- Denon / Marantz
 - Deye inverter data collector
 - DoorBird
 - DS18B20 1-Wire sensors
@@ -149,7 +149,7 @@ For more details and for information on how to disable the error reporting, see 
 - Pylontech / Pytes batteries (Serial 115200)
 - Reolink cameras
 - Resol / VBus
-- RFLink (Serial 57600baud)
+- RFLink (Serial 57600)
 - Samsung TVs with Tizen (samsung_tizen)
 - SamsungTV
 - Schwörer VentCube
@@ -211,8 +211,10 @@ For more details and for information on how to disable the error reporting, see 
 ## If the adapter cannot find IPs ...
 
 The adapter pings the network of the IP of the current host (x.y.z.1..255). Additionally, UPnP and mDNS are used to detect IPs.  
-If not all IPs are found then please check that the iobroker user can execute `/bin/ping`. 
-You can execute `sudo setcap cap_net_raw+p /bin/ping` to add missing capabilities/permissions.
+If not all IPs are found, check that the iobroker user can execute `/bin/ping`.
+Run `sudo setcap cap_net_raw+p /bin/ping` to add the missing capability.
+For a network this host has no interface in (e.g. the LAN outside a Docker container), enter an address of that network
+under **Also scan the network of this address** in the instance settings.
 
 ## Bluetooth
 
@@ -254,7 +256,7 @@ in where the adapter keeps one.
 ## Instance settings
 
 The instance has a settings dialog with two tabs. **Settings** carries a *Start a scan now* button, the live state of
-a running scan (progress, devices found, adapters proposed) and everything below; **Devices** lists what the last scan
+a running scan (progress, devices found, instances proposed) and everything below; **Devices** lists what the last scan
 found.
 
 The dialog is new. An installation that was set up before it existed keeps `adminUI.config: "none"` in its objects,
@@ -263,11 +265,12 @@ and logs it. If the settings button is still missing afterwards, reload the admi
 
 ## Scheduled scan
 
-By default, the adapter only searches when the discovery dialog in admin asks it to. In the
-instance settings it can be told to search on its own instead: switch on **Run a scan on a
-timer**, set the interval and pick the methods it should use. Nothing picked means every
-method. Five minutes is the shortest interval accepted, and the first scheduled scan starts
-two minutes after the adapter does, so a booting host is left alone.
+Besides the scans started from the discovery dialog in admin or with the *Start a scan now* button, the adapter
+searches on its own while **Run a scan on a timer** is switched on in the instance settings. The option is on by
+default. Set the interval in **Minutes between two scans** and pick the methods under **Methods to run**. Nothing
+picked means mdns, ping, udp and upnp. Five minutes is the shortest interval accepted, and the first scheduled scan
+starts two minutes after the adapter does, so a booting host is left alone. Switch the option off to scan only on
+request.
 
 A scan started from the discovery dialog always wins - if one is running when the timer fires,
 that turn is skipped and the next one comes at the regular interval.
@@ -299,6 +302,9 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (@Apollon77) Revised all texts and the translations
+
 ### 5.10.1 (2026-12-21)
 * (brewtalist) Detect the MARO Model 1 espresso machine from its `_maro._tcp` mDNS announcement, confirmed by a TLS handshake against the MARO Root CA, and propose one maro instance per machine with its address filled in - the API token is entered in the instance settings
 

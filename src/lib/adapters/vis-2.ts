@@ -7,30 +7,6 @@ export function detect(ignore1: unknown, ignore2: unknown, options: DetectOption
     // device - additional info about device
     // options.log - logger
     // options.language - system language
-    tools.words['web interface'] = {
-        en: 'Interface for tablets and desktops',
-        de: 'Interface für Tablets und Desktops',
-        ru: 'Инетфейс для планшетов и компьютеров',
-        pt: 'Interface para tablets e desktops',
-        nl: 'Interface voor tablets en desktops',
-        fr: 'Interface pour tablettes et ordinateurs de bureau',
-        it: 'Interfaccia per tablet e desktop',
-        es: 'Interfaz para tabletas y equipos de escritorio.',
-        pl: 'Interfejs dla tabletów i komputerów stacjonarnych',
-        'zh-cn': '平板电脑和台式机的界面',
-    };
-    tools.words['used for visualisations'] = {
-        en: 'used for visualisations',
-        de: 'Stellt ein mächtiges Werkzeug für die Visalisierung zur Verfügung',
-        ru: 'используется for visualisations',
-        pt: 'usado para visualizações',
-        nl: 'gebruikt voor visualisaties',
-        fr: 'utilisé pour les visualisations',
-        it: 'usato per le visualizzazioni',
-        es: 'utilizado para visualizaciones',
-        pl: 'używany do wizualizacji',
-        'zh-cn': '用于可视化',
-    };
     let instance = tools.findInstance(options, 'vis-2');
     if (!instance) {
         // sonos required web instance so check and install it too
@@ -62,7 +38,7 @@ export function detect(ignore1: unknown, ignore2: unknown, options: DetectOption
             },
             native: {},
             comment: {
-                add: [tools.translate(options.language, 'used for visualisations')],
+                add: [tools.translate(options.language, 'vis-2: used for visualisations')],
                 advice: true,
                 license: 'CC BY-NC 4.0',
                 required: [webInstance._id],

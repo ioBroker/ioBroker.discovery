@@ -15,7 +15,7 @@ const adapterName = 'pfsense';
 const SCRIPT = '/js/pfSense.js';
 const LOGIN_FIELD = /name=["']usernamefld["']/;
 
-// shown in the discovery dialog; translations in words.ts
+// shown in the discovery dialog; translations in lib/i18n
 const SETUP_HINT = 'pfSense: install the REST API package, create an API key, then enter it in the instance settings';
 
 /**
