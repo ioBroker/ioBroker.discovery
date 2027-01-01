@@ -1,6 +1,6 @@
 {
     "Required for %s": "%s 所需",
-    "for %s": "用于 %s",
+    "for %s": "针对 %s",
     "on %s": "在 %s 上",
     "MARO: enter the API token of the machine in the instance settings": "在实例设置中输入机器的 API 令牌。机器在“System Settings > System Info > API Token”下显示该令牌。",
     "OPNsense: create an API key on the firewall, then enter it in the instance settings": "在防火墙上创建 API 密钥（System > Access > Users）。然后在实例设置中输入密钥和 Secret，点击“读取证书指纹”并启用实例。",

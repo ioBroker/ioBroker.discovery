@@ -11,7 +11,7 @@
     "custom_discovery_detected": "Adattatori che lo hanno riconosciuto",
     "custom_discovery_empty": "Ancora nessun dispositivo - avviare una scansione nella scheda \"Impostazioni\".",
     "custom_discovery_no_match": "Nessun dispositivo corrisponde al filtro.",
-    "custom_discovery_count": "%s dispositivi",
+    "custom_discovery_count": "Dispositivi: %s",
     "custom_discovery_count_filtered": "%s di %s dispositivi",
     "custom_discovery_installed": "installato su questo host",
     "custom_discovery_not_installed": "non installato"
