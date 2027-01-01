@@ -14,7 +14,7 @@ const adapterName = 'opnsense';
 const TITLE = /<title>[^<]*\bOPNsense\b[^<]*<\/title>/i;
 const THEME_PATH = '/ui/themes/';
 
-// shown in the discovery dialog; translations in words.ts
+// shown in the discovery dialog; translations in lib/i18n
 const SETUP_HINT = 'OPNsense: create an API key on the firewall, then enter it in the instance settings';
 
 /**

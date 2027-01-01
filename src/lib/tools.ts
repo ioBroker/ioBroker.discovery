@@ -14,7 +14,7 @@ import type * as netModule from 'node:net';
 import type * as serialportModule from 'serialport';
 import { Netmask } from 'netmask';
 
-export { translate, words } from './words';
+export { translate } from './words';
 
 let interfaces: NodeJS.Dict<NetworkInterfaceInfo[]> | undefined;
 

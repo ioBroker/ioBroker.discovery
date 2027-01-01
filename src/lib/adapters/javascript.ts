@@ -7,30 +7,6 @@ export function detect(ignore1: unknown, ignore2: unknown, options: DetectOption
     // device - additional info about device
     // options.log - logger
     // options.language - system language
-    tools.words['used for rules creation'] = {
-        en: 'used for rules creation',
-        de: 'Stellt einen Editor zur Verfügung mit dem man Scripte erstellen kann. Folgende Sprachen werden Unterstützt: JavaScript, Typescript, Blockly',
-        ru: 'используется для создания правил',
-        pt: 'usado para criação de regras',
-        nl: 'gebruikt voor het maken van regels',
-        fr: 'utilisé pour la création de règles',
-        it: 'usato per la creazione di regole',
-        es: 'utilizado para la creación de reglas',
-        pl: 'używane do tworzenia reguł',
-        'zh-cn': '用于规则创建',
-    };
-    tools.words['Javascript rules'] = {
-        en: 'Javascript rules',
-        de: 'Javascript Regeln',
-        ru: 'Javascript правила',
-        pt: 'Regras de Javascript',
-        nl: 'Javascript-regels',
-        fr: 'Règles Javascript',
-        it: 'Regole Javascript',
-        es: 'Reglas de Javascript',
-        pl: 'Reguły Javascript',
-        'zh-cn': 'Javascript规则',
-    };
 
     let instance = tools.findInstance(options, 'javascript');
     if (!instance) {
