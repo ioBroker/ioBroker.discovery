@@ -62,19 +62,16 @@ function discover(self: MethodInstance): void {
     client.bind(MULTICAST_PORT, (): void => {
         // listen on SMA multicast port
         client.setMulticastLoopback(false);
-        const addresses = tools.getIP4addresses();
-        for (const dev of addresses) {
-            debug &&
-                self.adapter.log.debug(
-                    `Listen via UDP on Device ${dev.name} with IP ${dev.ip} on Port ${MULTICAST_PORT} for Multicast IP ${MULTICAST_IP}`,
-                );
-            client.addMembership(MULTICAST_IP, dev.ip);
-        }
+        tools.joinMulticastGroup(client, MULTICAST_IP, ({ name, ip }, e) =>
+            self.adapter.log.warn(
+                `speedwire: cannot join multicast group ${MULTICAST_IP} on ${name} (${ip}): ${e.message}`,
+            ),
+        );
         send(client, discoveryRequest, MULTICAST_IP);
         debug && self.adapter.log.debug(`Send discovery request: ${discoveryRequest}`);
     });
 
-    client.on('error', e => (self.adapter.log as any).console.error(e)); // log error
+    client.on('error', e => self.adapter.log.error(`speedwire: ${e.message}`));
     client.on('message', handleDiscoverResponse);
 
     setTimeout((): void => {

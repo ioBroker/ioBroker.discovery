@@ -150,6 +150,12 @@
     ],
     "extIcon": "https://raw.githubusercontent.com/ioBroker/ioBroker.discovery/master/admin/discovery.png",
     "type": "general",
+    "redundancy": {
+      "supportedModes": [
+        "cold"
+      ],
+      "mode": "cold"
+    },
     "plugins": {
       "sentry": {
         "dsn": "https://464b38d930eb4ee7b3e426620f52d256@sentry.iobroker.net/31"

@@ -302,6 +302,10 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Redundant pair of js-controller: the mode is `cold`, only the host that is the master scans the network
+* (@GermanBluefox) Fixed: on a host with several IP addresses on one network interface, e.g. the master of a redundant pair, a scan with the method `speedwire` ended the instance with `addMembership EADDRINUSE`, and sma-em wrote a warning at every scan
+
 ### 5.10.2 (2027-01-01)
 * (@Apollon77) Revised all texts and the translations
 
