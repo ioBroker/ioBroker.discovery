@@ -24,13 +24,13 @@ function addLoxone(ip: string, port: number, device: DiscoveryDevice, options: D
                         name: 'native.username',
                         def: '',
                         type: 'text', // text, checkbox, number, select, password. Select requires
-                        title: 'user',
+                        title: tools.translate(options.language, 'user'),
                     },
                     {
                         name: 'native.password',
                         def: '',
                         type: 'password', // text, checkbox, number, select, password. Select requires
-                        title: 'password',
+                        title: tools.translate(options.language, 'password'),
                     },
                 ],
             },

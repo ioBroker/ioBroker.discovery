@@ -85,7 +85,14 @@ export function detect(
         const instance = tools.pendingProposal(options, adapterName);
         if (instance && !instance._existing) {
             instance.comment ||= {};
-            instance.comment.inputs ||= [{ name: 'native.apiKey', def: '', type: 'password', title: 'Govee API key' }];
+            instance.comment.inputs ||= [
+                {
+                    name: 'native.apiKey',
+                    def: '',
+                    type: 'password',
+                    title: tools.translate(options.language, 'Govee API key'),
+                },
+            ];
         }
 
         for (const socket of [listener, scanner]) {

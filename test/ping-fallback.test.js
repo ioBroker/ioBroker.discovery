@@ -326,4 +326,52 @@ describe('the ping method on a host that may not send ICMP', () => {
             done();
         });
     });
+
+    it('gives every scan the configured timeout, not only the first one', function (done) {
+        this.timeout(10000);
+        // main.ts hands the configuration of the adapter itself to the method, the same object for every scan
+        const config = { pingTimeout: 3000, pingBlock: 20 };
+        const timeouts = [];
+        ping.probe = (addr, { timeout }, cb) => {
+            timeouts.push(timeout);
+            setImmediate(cb, null, { host: addr, alive: true, ms: 3 });
+        };
+        const scan = callback => {
+            const self = fakeSelf();
+            self.options = config;
+            self.done = callback;
+            pingMethod.browse(self);
+        };
+
+        scan(() =>
+            scan(() => {
+                // the loopback and 192.0.2.2, twice
+                assert.deepStrictEqual(timeouts, [3, 3, 3, 3]);
+                assert.strictEqual(config.pingTimeout, 3000);
+                done();
+            }),
+        );
+    });
+
+    for (const [pingOwnNetmask, expected] of [
+        ['', 253],
+        ['255.255.255.248', 5],
+    ]) {
+        it(`scans the network of pingOwnIP as well, with the netmask "${pingOwnNetmask}"`, function (done) {
+            this.timeout(30000);
+            const asked = [];
+            ping.probe = (addr, config, cb) => {
+                asked.push(addr);
+                setImmediate(cb, null, { host: addr, alive: addr === '127.0.0.1', ms: 3 });
+            };
+
+            browse({ pingOwnIP: '198.51.100.1', pingOwnNetmask }, () => {
+                assert.ok(asked.includes('192.0.2.2'), 'the interface of this host is scanned as before');
+                const extra = asked.filter(addr => addr.startsWith('198.51.100.'));
+                assert.strictEqual(extra.length, expected);
+                assert.ok(!extra.includes('198.51.100.1'), 'the address itself is skipped');
+                done();
+            });
+        });
+    }
 });

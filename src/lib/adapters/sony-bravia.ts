@@ -64,7 +64,14 @@ function addInstance(ip: string, name: string | undefined, options: DetectOption
         comment: {
             add: [`Sony Bravia ${name || ''} (${ip})`.replace('  ', ' ')],
             // Without the pre-shared key from the TV's own network menu the adapter does not start
-            inputs: [{ name: 'native.psk', def: '', type: 'password', title: 'Pre-Shared Key of the TV' }],
+            inputs: [
+                {
+                    name: 'native.psk',
+                    def: '',
+                    type: 'password',
+                    title: tools.translate(options.language, 'Pre-Shared Key of the TV'),
+                },
+            ],
         },
     });
 

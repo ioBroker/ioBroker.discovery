@@ -49,17 +49,28 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
     const devices = instance.native.devices as ProtocolData[];
 
     if (!devices.some(entry => entry?.ip === ip)) {
-        // the shape of one row of the adapter's device table
-        devices.push({ ip, name: name || '', user: 'user', password: '0000' });
+        // The shape of one row of the adapter's device table. The adapter decrypts `password` itself, so a plain
+        // text like its default '0000' would arrive there as garbage.
+        devices.push({ ip, name: name || '', user: 'user', password: '' });
         (instance.comment!.add as string[]).push(`Siegenia device ${name ? `${name} ` : ''}(${ip})`);
     }
 
     options.log.debug(`Siegenia device detected at ${ip}`);
 
-    // the defaults above are the adapter's own fallbacks, but every device has its own PIN
+    // Every device has its own PIN. The dialog of admin cannot encrypt it, `devices.password` is not in the
+    // encryptedNative of siegenia. So there is only a line of text for it, without a `name`.
     instance.comment!.inputs ||= [
-        { name: 'native.devices[0].user', def: 'user', type: 'text', title: 'User name of the device' },
-        { name: 'native.devices[0].password', def: '0000', type: 'password', title: 'PIN of the device' },
+        {
+            name: 'native.devices.0.user',
+            def: 'user',
+            type: 'text',
+            title: tools.translate(options.language, 'User name of the device'),
+        },
+        {
+            def: tools.translate(options.language, 'Enter the password in the instance settings'),
+            type: 'comment',
+            title: '',
+        },
     ];
 
     callback(null, before !== options.newInstances.length, ip);

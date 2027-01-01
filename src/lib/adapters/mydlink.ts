@@ -28,10 +28,14 @@ function addDevice(ip: string, device: DiscoveryDevice, options: DetectOptions, 
         name: 'native.devices.0.pin',
         def: '',
         type: 'password', // text, checkbox, number, select, password. Select requires
-        title: `PIN for ${device.ip}`,
+        title: tools.translate(options.language, 'PIN for %s', device.ip),
     };
     device.pollInterval = 30000;
-    device.pinNotEncrypted = true;
+    if (instance?.native?.configVersion !== 2) {
+        // The adapter converts such a configuration and takes the PIN as plain text. In version 2 js-controller
+        // decrypts `devices.pin`, and admin encrypts it.
+        device.pinNotEncrypted = true;
+    }
     device.enabled = true;
     const name = `${device.ip} (${device.type})`;
 

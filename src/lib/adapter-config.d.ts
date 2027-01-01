@@ -7,7 +7,7 @@ declare global {
             pingTimeout: number;
             /** An address of one more network to ping, besides the networks of the interfaces of this host (e.g. the LAN outside a Docker container) */
             pingOwnIP: string;
-            /** Netmask of the network of `pingOwnIP` */
+            /** Netmask of the network of `pingOwnIP`, empty means 255.255.255.0 */
             pingOwnNetmask: string;
             /** How many addresses are pinged at once */
             pingBlock: number;

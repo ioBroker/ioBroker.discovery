@@ -260,6 +260,12 @@ Key helpers used by the detection modules:
 - `findInstance(options, name, filter)` - finds an existing adapter instance by name and native config filter
 - `getOwnAddress(ip)` - finds the local IP on the same subnet as the target
 - `testSerialPort(name, options, baudRates, onOpen, onReceived, callback)` - serial port probe
+- `translate(options.language, text, ...args)` - looks a text up in `lib/i18n`. Every `title` of `comment.inputs` goes
+  through it, in all eleven languages - `test/inputs.test.js` reads the modules and fails otherwise. `comment.add` of
+  such a proposal has to be a list: admin up to 8.5.4 shows an empty dialog for a bare string. The `name` of an input is
+  a path with dots (`native.devices.0.pin`, no brackets). Admin up to 8.5.4 writes the value as plain text even when
+  the field is in `encryptedNative` of the adapter, which then reads garbage; later versions encrypt it, unless the row
+  says `<attribute>NotEncrypted: true`. A field that the adapter decrypts itself must never be an input
 
 `testPort`, `ssdpScan`, `httpGet` and `getLocationDesc` accept several argument shapes; the overloads in `tools.ts` describe exactly which ones.
 

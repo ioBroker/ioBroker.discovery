@@ -87,8 +87,18 @@ function addInstance(ip: string, protocol: string, info: ReolinkAnswer, options:
             add: [label, ip],
             // The camera answers nothing useful without an account
             inputs: [
-                { name: 'native.cameraUser', def: 'admin', type: 'text', title: 'Camera user' },
-                { name: 'native.cameraPassword', def: '', type: 'password', title: 'Camera password' },
+                {
+                    name: 'native.cameraUser',
+                    def: 'admin',
+                    type: 'text',
+                    title: tools.translate(options.language, 'Camera user'),
+                },
+                {
+                    name: 'native.cameraPassword',
+                    def: '',
+                    type: 'password',
+                    title: tools.translate(options.language, 'Camera password'),
+                },
             ],
         },
     });

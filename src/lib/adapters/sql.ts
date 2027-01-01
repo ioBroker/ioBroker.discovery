@@ -78,13 +78,13 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
                                     name: 'native.user',
                                     def: '',
                                     type: 'text', // text, checkbox, number, select, password. Select requires
-                                    title: 'user',
+                                    title: tools.translate(options.language, 'user'),
                                 },
                                 {
                                     name: 'native.password',
                                     def: '',
                                     type: 'password',
-                                    title: 'password',
+                                    title: tools.translate(options.language, 'password'),
                                 },
                             ],
                         },
@@ -155,13 +155,13 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
                                     name: 'native.user',
                                     def: '',
                                     type: 'text', // text, checkbox, number, select, password. Select requires
-                                    title: 'user',
+                                    title: tools.translate(options.language, 'user'),
                                 },
                                 {
                                     name: 'native.password',
                                     def: '',
                                     type: 'password',
-                                    title: 'password',
+                                    title: tools.translate(options.language, 'password'),
                                 },
                             ],
                         },
@@ -232,13 +232,13 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
                                     name: 'native.user',
                                     def: '',
                                     type: 'text', // text, checkbox, number, select, password. Select requires
-                                    title: 'user',
+                                    title: tools.translate(options.language, 'user'),
                                 },
                                 {
                                     name: 'native.password',
                                     def: '',
                                     type: 'password',
-                                    title: 'password',
+                                    title: tools.translate(options.language, 'password'),
                                 },
                             ],
                         },

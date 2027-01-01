@@ -2,11 +2,12 @@ import * as tools from '../tools';
 import type { DetectCallback, DetectOptions, DiscoveryDevice } from '../types';
 
 function addDevice(ip: string, device: DiscoveryDevice, options: DetectOptions, callback: DetectCallback): void {
-    let instance = tools.findInstance(
-        options,
-        'lupusec',
-        obj => obj.native.alarm_host === ip || obj.native.alarm_host === device._name,
-    );
+    // `alarm_hostname` is what the adapter reads, and it may carry a port. Proposals of this module used to
+    // write `alarm_host`, which the adapter does not know.
+    let instance = tools.findInstance(options, 'lupusec', obj => {
+        const host = String(obj.native.alarm_hostname || obj.native.alarm_host || '').split(':')[0];
+        return !!host && (host === ip || host === device._name);
+    });
 
     if (!instance) {
         const id = tools.getNextInstanceID('lupusec', options);
@@ -19,33 +20,25 @@ function addDevice(ip: string, device: DiscoveryDevice, options: DetectOptions, 
                 title: `Lupusec (${ip}${name ? ` - ${name}` : ''})`,
             },
             native: {
-                alarm_host: ip,
-                alarm_port: 80,
+                alarm_hostname: ip,
                 alarm_https: false,
             },
             comment: {
-                add: `Lupusec (${[name, ip].join(',')})`,
+                add: [`Lupusec (${[name, ip].join(',')})`],
                 inputs: [
                     {
                         name: 'native.alarm_user',
                         def: '',
                         type: 'text', // text, checkbox, number, select, password. Select requires
-                        title: 'Lupusec Username',
+                        title: tools.translate(options.language, 'Lupusec username'),
                     },
                     {
-                        name: 'native.alarm_password',
-                        def: '',
-                        type: 'password', // text, checkbox, number, select, password. Select requires
-                        title: 'Lupusec Password',
+                        // alarm_password is in encryptedNative of lupusec, and admin up to 8.5.4 writes the inputs
+                        // to native unencrypted. So this is a line of text only, without a `name`.
+                        def: tools.translate(options.language, 'Enter the password in the instance settings'),
+                        type: 'comment',
+                        title: '',
                     },
-                    /*,
-                     {
-                     name: 'native.alarm_password_confirm',
-                     def: '',
-                     type: 'password', // text, checkbox, number, select, password. Select requires
-                     title: 'Confirm Lupusec Password'
-                     }
-                     */
                 ],
             },
         };

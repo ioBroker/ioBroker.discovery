@@ -500,6 +500,8 @@ class DiscoveryAdapter extends Adapter {
                 // over, which can take minutes and outlives any sendTo timeout - this one
                 // starts the scan and answers straight away; the state components in the
                 // dialog show how it goes.
+                // Both answers are keys of admin/i18n. They are deliberately not listed in `result` of the
+                // button: an admin with json-config before 10.1.26 would show a listed one twice.
                 const message = (obj.message || {}) as { methods?: unknown };
                 const methodList = discoveryStates.autoDetectMethods({ autoDetectMethods: message.methods });
 

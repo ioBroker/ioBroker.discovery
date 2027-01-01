@@ -29,7 +29,9 @@ function pingAll(self: MethodInstance): void {
     os ||= require('node:os');
     Netmask ||= require('netmask').Netmask;
 
-    self.options.pingTimeout = Math.round(self.options.pingTimeout / 1000) || 1;
+    // `ping -w` counts in whole seconds. `self.options` is the configuration of the adapter itself, so the
+    // result must not be written back: the next scan would divide it once more and end up at one second.
+    const timeoutSeconds = Math.round(self.options.pingTimeout / 1000) || 1;
     self.options.pingBlock = parseInt(self.options.pingBlock as unknown as string, 10) || 20;
     self.pingBlock = self.options.pingBlock;
 
@@ -46,7 +48,7 @@ function pingAll(self: MethodInstance): void {
     // still on the wire so that the method does not report itself done before they are back.
     let pending = 0;
 
-    const pingConfig = (): ProtocolData => ({ log: self.adapter.log.debug, timeout: self.options.pingTimeout });
+    const pingConfig = (): ProtocolData => ({ log: self.adapter.log.debug, timeout: timeoutSeconds });
 
     function getRanges(): void {
         const interfaces = os.networkInterfaces();
@@ -60,15 +62,13 @@ function pingAll(self: MethodInstance): void {
             )
         ) {
             // add the configured network segment
-            self.adapter.log.info(
-                `Add pingOwnIP network entry: ${self.options.pingOwnIP} / ${self.options.pingOwnNetmask}`,
-            );
+            // without a netmask the range would be this one address, and that is skipped as an own one
+            const netmask = self.options.pingOwnNetmask?.toString().trim() || '255.255.255.0';
+            self.adapter.log.info(`Add pingOwnIP network entry: ${self.options.pingOwnIP} / ${netmask}`);
             interfaces['ioBroker.discovery'] = [
                 {
                     family: 'IPv4',
-                    netmask: self.options.pingOwnNetmask
-                        ? self.options.pingOwnNetmask.toString()
-                        : self.options.pingOwnNetmask,
+                    netmask,
                     address: self.options.pingOwnIP,
                     internal: false,
                 },
@@ -186,20 +186,15 @@ function pingAll(self: MethodInstance): void {
             if (useFallback) {
                 // ICMP is not available here - a TCP connect tells us just as well whether
                 // somebody lives at this address
-                fallback.probeTcp(
-                    ip,
-                    fallbackPorts,
-                    self.options.pingTimeout * 1000,
-                    (alive: boolean, port?: number): void => {
-                        pending--;
-                        if (self.halt === true || self.halt.ping) {
-                            return pingIp('halt');
-                        }
-                        if (alive) {
-                            reportAlive(ip, undefined, `tcp/${port}`);
-                        }
-                    },
-                );
+                fallback.probeTcp(ip, fallbackPorts, timeoutSeconds * 1000, (alive: boolean, port?: number): void => {
+                    pending--;
+                    if (self.halt === true || self.halt.ping) {
+                        return pingIp('halt');
+                    }
+                    if (alive) {
+                        reportAlive(ip, undefined, `tcp/${port}`);
+                    }
+                });
             } else {
                 ping.probe(ip, pingConfig(), (err: unknown, res?: pingModule.PingResult): void => {
                     pending--;
@@ -287,7 +282,7 @@ function pingAll(self: MethodInstance): void {
 
     /** Let the probes that are still on the wire answer before the method reports itself done */
     function finish(err?: unknown): void {
-        const deadline = Date.now() + self.options.pingTimeout * 1000 + 500;
+        const deadline = Date.now() + timeoutSeconds * 1000 + 500;
         (function wait(): void {
             if (!pending || Date.now() > deadline || self.halt === true || self.halt.ping) {
                 return self.done(err);

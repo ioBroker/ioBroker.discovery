@@ -33,7 +33,7 @@ function addInstance(device: DiscoveryDevice, options: DetectOptions, cb: (...ar
                         name: 'native.user',
                         def: 'admin',
                         type: 'text', // text, checkbox, number, select, password. Select requires
-                        title: 'user',
+                        title: tools.translate(options.language, 'user'),
                         options: {
                             // example for select
                             name1: 'value1',
@@ -45,7 +45,7 @@ function addInstance(device: DiscoveryDevice, options: DetectOptions, cb: (...ar
                         name: 'native.password',
                         def: 'admin',
                         type: 'password',
-                        title: 'password',
+                        title: tools.translate(options.language, 'password'),
                     },
                 ],
             },

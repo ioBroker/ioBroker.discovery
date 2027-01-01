@@ -302,6 +302,16 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (GermanBluefox) The values a proposal asks for (user name, password, PIN, API key, ...) are labelled in the language of the installation, some of them were English only
+* (GermanBluefox) Mi Home: the dialog that asks for the key was empty
+* (GermanBluefox) Lupusec: the address is proposed in `alarm_hostname`, where the adapter reads it, and a configured instance is recognised. The dialog asks for the user name, the password is entered in the instance settings
+* (GermanBluefox) Siegenia: the user name from the dialog arrives in the row of the device, the password is entered in the instance settings
+* (GermanBluefox) mydlink: the PIN of a device that is added to an instance with the new configuration is readable for the adapter
+* (GermanBluefox) Ping: a timeout of more than one second counted in full for the first scan only. The settings no longer offer less than one second, which was never used
+* (GermanBluefox) Ping: the additional network in the settings works without a netmask too (255.255.255.0)
+* (GermanBluefox) Settings: the answer of the button "Start a scan now" is translated, the help of the netmask names the widest range that is scanned, and the interval of the scheduled scan has the same default everywhere, four hours
+
 ### 5.10.2 (2027-01-01)
 * (@Apollon77) Revised all texts and the translations
 
