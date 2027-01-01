@@ -7,19 +7,6 @@ export function detect(ignore1: unknown, ignore2: unknown, options: DetectOption
     // device - additional info about device
     // options.log - logger
     // options.language - system language
-    tools.words['Fast Web-App for Visualization'] = {
-        en: 'Fast Web-App for Visualization',
-        de: 'Schnelle Web-App zur Visualisierung',
-        ru: 'Быстрое веб-приложение для визуализации',
-        pt: 'Fast Web-App para visualização',
-        nl: 'Snelle web-app voor visualisatie',
-        fr: 'Web-App rapide pour la visualisation',
-        it: 'App Web veloce per visualizzazione',
-        es: 'Rápida aplicación web para visualización',
-        pl: 'Szybka aplikacja internetowa do wizualizacji',
-        uk: 'Швидке веб-додаток для візуалізації',
-        'zh-cn': '用于可视化的快速Web应用程序',
-    };
 
     let instance = tools.findInstance(options, 'iqontrol');
     if (!instance) {

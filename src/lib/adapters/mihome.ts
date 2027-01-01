@@ -45,12 +45,12 @@ function addInstance(
                         name: 'native.key',
                         def: '',
                         type: 'text', // text, checkbox, number, select, password. Select requires
-                        title: 'Key', // see translation in words.js
+                        title: 'Key',
                     },
                     {
                         def: 'https://github.com/ioBroker/ioBroker.mihome#requirements',
                         type: 'link',
-                        title: tools.translate(options.language, 'See description of key here '), // see translation in words.js
+                        title: tools.translate(options.language, 'See description of key here'),
                     },
                 ],
             },

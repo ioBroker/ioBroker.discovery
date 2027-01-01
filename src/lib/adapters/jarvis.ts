@@ -7,19 +7,6 @@ export function detect(ignore1: unknown, ignore2: unknown, options: DetectOption
     // device - additional info about device
     // options.log - logger
     // options.language - system language
-    tools.words['used for visualisations'] = {
-        en: 'used for visualisations',
-        de: 'Stellt ein Werkzeug zur Visualisierung bereit, mit dem sich eine Visualisierung erstellen lässt die auf verschiedenen Geräten angezeigt werden kann.',
-        ru: 'используется for visualisations',
-        pt: 'usado para visualizações',
-        nl: 'gebruikt voor visualisaties',
-        fr: 'utilisé pour les visualisations',
-        it: 'usato per le visualizzazioni',
-        es: 'utilizado para visualizaciones',
-        pl: 'używany do wizualizacji',
-        uk: 'використовується для візуалізації',
-        'zh-cn': '用于可视化',
-    };
 
     let instance = tools.findInstance(options, 'jarvis');
     if (!instance) {

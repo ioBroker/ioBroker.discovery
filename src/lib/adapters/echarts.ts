@@ -7,30 +7,6 @@ export function detect(ignore1: unknown, ignore2: unknown, options: DetectOption
     // device - additional info about device
     // options.log - logger
     // options.language - system language
-    tools.words['used for charts'] = {
-        en: 'used for charts',
-        de: 'Ein Werkzeug um Daten als Diagramme dar zu stellen.',
-        ru: 'используется для графиков',
-        pt: 'usado para gráficos',
-        nl: 'gebruikt voor grafieken',
-        fr: 'utilisé pour les graphiques',
-        it: 'usato per i grafici',
-        es: 'utilizado para gráficos',
-        pl: 'używane do wykresów',
-        'zh-cn': '用于图表',
-    };
-    tools.words['echarts adapter'] = {
-        en: 'eCharts adapter',
-        de: 'eCharts Adapter',
-        ru: 'eCharts драйвер',
-        pt: 'Adaptador de eCharts',
-        nl: 'eCharts-adapter',
-        fr: 'Adaptateur eCharts',
-        it: 'Adattatore eCharts',
-        es: 'Adaptador de eCharts',
-        pl: 'Adapter eCharts',
-        'zh-cn': 'eCharts适配器',
-    };
 
     let instance =
         tools.findInstance(options, 'history') ||

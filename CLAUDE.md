@@ -52,7 +52,7 @@ src/
   lib/types.ts             every shared interface
   lib/adapter-config.d.ts  typed this.config, mirrors io-package.json native
   lib/tools.ts             helpers used by the detection modules
-  lib/words.ts             translation dictionary
+  lib/words.ts             translate(): the texts of lib/i18n, keyed by the English text or a short summary of it (see words.ts)
   lib/methods/*.ts         12 discovery methods (methods/ble/scan.ts is the noble process of `ble`)
   lib/adapters/*.ts        173 detection modules
   lib/ble.ts               what the BLE method hears, and the helpers of the modules of type `ble`
@@ -61,7 +61,7 @@ src/
   lib/repository.ts        which detection modules a scan runs - those of the active repository
   types/*.d.ts             ambient declarations for npm packages without typings
 scripts/proposedAdapters.js  the build check of #508, not shipped
-lib/i18n/*.json            translation data for the discovery results, not read by any code (Weblate target)
+lib/i18n/*.json            the texts of the discovery results (Weblate target), read by src/lib/words.ts; en.json holds the English text
 admin/jsonConfig.json      the settings dialog, English texts only
 admin/i18n/*.json          those texts in 11 languages, keyed by the English one
 src-admin/                 the React component of the device tab, built with vite + module federation
