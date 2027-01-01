@@ -287,6 +287,6 @@ These were faithfully translated rather than fixed, so that the refactoring diff
 - `tools.getLocationDesc()` reads `_locationDesc` but writes `w_locationDesc`, so the cache never hits
 - `tools.httpGet()` reports twice when a non-200 answer carries a body
 - `methods/mdns.ts` has an inverted `typeof self !== 'object'` guard
-- `methods/hf-lpb100.ts` and `methods/speedwire.ts` call `log.console.error`, which does not exist
+- `methods/hf-lpb100.ts` calls `log.console.error`, which does not exist
 - `adapters/bshb.ts` calls `options.log.warning`, which does not exist
 - `adapters/broadlink2.ts` calls `socket.sendto`, which does not exist on a dgram socket

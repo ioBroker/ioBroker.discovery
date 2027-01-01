@@ -6,7 +6,7 @@
     "A scan is already running": "Une analyse est déjà en cours",
     "Runs the methods selected below. The scan keeps going after this dialog is closed.": "Exécute les méthodes sélectionnées ci-dessous. L'analyse continue après la fermeture de cette fenêtre.",
     "Scan running": "État de l'analyse",
-    "not running": "à l'arrêt",
+    "not running": "n'est pas en cours d'exécution",
     "running": "en cours",
     "Searching devices": "Recherche des appareils",
     "Testing devices": "Vérification des appareils",
