@@ -53,10 +53,20 @@ function addInstance(ip: string, options: DetectOptions): boolean {
                     name: 'native.path',
                     def: '/etc/vcontrold',
                     type: 'text',
-                    title: 'Directory of vcontrold.xml on that host',
+                    title: tools.translate(options.language, 'Directory of vcontrold.xml on that host'),
                 },
-                { name: 'native.user_name', def: '', type: 'text', title: 'SSH user (to read vcontrold.xml)' },
-                { name: 'native.password', def: '', type: 'password', title: 'SSH password' },
+                {
+                    name: 'native.user_name',
+                    def: '',
+                    type: 'text',
+                    title: tools.translate(options.language, 'SSH user (to read vcontrold.xml)'),
+                },
+                {
+                    name: 'native.password',
+                    def: '',
+                    type: 'password',
+                    title: tools.translate(options.language, 'SSH password'),
+                },
             ],
         },
     });

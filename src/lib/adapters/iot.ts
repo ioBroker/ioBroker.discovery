@@ -32,14 +32,14 @@ export function detect(ignore1: unknown, ignore2: unknown, options: DetectOption
                         def: '',
                         required: true,
                         type: 'text', // text, checkbox, number, select, password. Select requires
-                        title: 'Email',
+                        title: tools.translate(options.language, 'Email'),
                     },
                     {
                         name: 'native.pass',
                         def: '',
                         required: true,
                         type: 'password', // text, checkbox, number, select, password. Select requires
-                        title: 'password',
+                        title: tools.translate(options.language, 'password'),
                     },
                     {
                         name: 'native.amazonAlexa',

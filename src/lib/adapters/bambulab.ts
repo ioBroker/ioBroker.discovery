@@ -109,14 +109,21 @@ function addInstance(ip: string, headers: Record<string, string>, options: Detec
     const comment: ProtocolData = {
         add: [`Bambu Lab ${name || 'printer'} (${ip})`],
         // The access code lives on the printer's own display, it cannot be discovered
-        inputs: [{ name: 'native.Password', def: '', type: 'password', title: 'Access code (LAN mode)' }],
+        inputs: [
+            {
+                name: 'native.Password',
+                def: '',
+                type: 'password',
+                title: tools.translate(options.language, 'Access code (LAN mode)'),
+            },
+        ],
     };
     if (!series) {
         comment.inputs.push({
             name: 'native.printerModel',
             def: 'P1-Series',
             type: 'text',
-            title: 'Printer model (A1-, H2D-, P1- or X1-Series)',
+            title: tools.translate(options.language, 'Printer model (A1-, H2D-, P1- or X1-Series)'),
         });
     }
 

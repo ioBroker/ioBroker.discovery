@@ -303,6 +303,14 @@ Your device is not found? How to add the detection for an adapter is described i
 -->
 ## Changelog
 ### **WORK IN PROGRESS**
+* (@GermanBluefox) The values a proposal asks for (user name, password, PIN, API key, ...) are labelled in the language of the installation, some of them were English only
+* (@GermanBluefox) Mi Home: the dialog that asks for the key was empty
+* (@GermanBluefox) Lupusec: the address is proposed in `alarm_hostname`, where the adapter reads it, and a configured instance is recognised. The dialog asks for the user name, the password is entered in the instance settings
+* (@GermanBluefox) Siegenia: the user name from the dialog arrives in the row of the device, the password is entered in the instance settings
+* (@GermanBluefox) mydlink: the PIN of a device that is added to an instance with the new configuration is readable for the adapter
+* (@GermanBluefox) Ping: a timeout of more than one second counted in full for the first scan only. The settings no longer offer less than one second, which was never used
+* (@GermanBluefox) Ping: the additional network in the settings works without a netmask too (255.255.255.0)
+* (@GermanBluefox) Settings: the answer of the button "Start a scan now" is translated, the help of the netmask names the widest range that is scanned, and the interval of the scheduled scan has the same default everywhere, four hours
 * (@GermanBluefox) Redundant pair of js-controller: the mode is `cold`, only the host that is the master scans the network
 * (@GermanBluefox) Fixed: on a host with several IP addresses on one network interface, e.g. the master of a redundant pair, a scan with the method `speedwire` ended the instance with `addMembership EADDRINUSE`, and sma-em wrote a warning at every scan
 

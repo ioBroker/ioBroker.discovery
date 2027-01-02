@@ -54,8 +54,18 @@ function addInstance(ip: string, serialNumber: string, options: DetectOptions): 
         comment: {
             add: [`Theben CONEXA 3.0 (${serialNumber})`, ip],
             inputs: [
-                { name: 'native.username', def: '', type: 'text', title: 'M2M username' },
-                { name: 'native.password', def: '', type: 'password', title: 'M2M password' },
+                {
+                    name: 'native.username',
+                    def: '',
+                    type: 'text',
+                    title: tools.translate(options.language, 'M2M username'),
+                },
+                {
+                    name: 'native.password',
+                    def: '',
+                    type: 'password',
+                    title: tools.translate(options.language, 'M2M password'),
+                },
             ],
         },
     });

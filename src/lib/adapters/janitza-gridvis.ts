@@ -49,7 +49,14 @@ function addInstance(ip: string, version: string, options: DetectOptions): boole
         comment: {
             add: [`GridVis ${version}`, ip],
             // Without a project name the adapter cannot read any measurement
-            inputs: [{ name: 'native.projectname', def: '', type: 'text', title: 'GridVis project name' }],
+            inputs: [
+                {
+                    name: 'native.projectname',
+                    def: '',
+                    type: 'text',
+                    title: tools.translate(options.language, 'GridVis project name'),
+                },
+            ],
         },
     });
 

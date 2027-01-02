@@ -26,7 +26,7 @@ function addDeconz(ip: string, device: DiscoveryDevice, options: DetectOptions):
                         name: 'native.user',
                         def: '',
                         type: 'text', // text, checkbox, number, select, password. Select requires
-                        title: 'user',
+                        title: tools.translate(options.language, 'user'),
                     },
                 ],
             },

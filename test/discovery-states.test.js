@@ -190,8 +190,16 @@ describe('the scheduled scan', () => {
     it('takes the value as it comes out of an older configuration', () => {
         // an instance configured before this field existed delivers a string, or nothing
         assert.strictEqual(states.autoDetectMinutes({ autoDetectInterval: '120' }), 120);
-        assert.strictEqual(states.autoDetectMinutes({}), 60);
-        assert.strictEqual(states.autoDetectMinutes({ autoDetectInterval: 'often' }), 60);
+        assert.strictEqual(states.autoDetectMinutes({}), states.DEFAULT_AUTO_DETECT_MINUTES);
+        assert.strictEqual(
+            states.autoDetectMinutes({ autoDetectInterval: 'often' }),
+            states.DEFAULT_AUTO_DETECT_MINUTES,
+        );
+    });
+
+    it('falls back to the interval a new instance gets', () => {
+        const { native } = require(path.join('..', 'io-package.json'));
+        assert.strictEqual(states.DEFAULT_AUTO_DETECT_MINUTES, native.autoDetectInterval);
     });
 
     it('waits before the first scan of a fresh start', () => {

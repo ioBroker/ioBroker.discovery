@@ -114,7 +114,12 @@ function addInstance(ip: string, info: ConsoleInfo, options: DetectOptions): boo
 
     // the console has to be paired once; the adapter does that itself but needs a PSN account
     instance.comment!.inputs ||= [
-        { name: 'native.npsso', def: '', type: 'password', title: 'PSN npsso token (for the online data)' },
+        {
+            name: 'native.npsso',
+            def: '',
+            type: 'password',
+            title: tools.translate(options.language, 'PSN npsso token (for the online data)'),
+        },
     ];
 
     return before !== options.newInstances.length;

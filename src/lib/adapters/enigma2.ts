@@ -38,8 +38,18 @@ function addInstance(ip: string, options: DetectOptions): boolean {
             add: ['Enigma2 / OpenWebif', ip],
             // OpenWebif is usually protected; without credentials the adapter reads nothing
             inputs: [
-                { name: 'native.Username', def: 'root', type: 'text', title: 'User name' },
-                { name: 'native.Password', def: '', type: 'password', title: 'Password' },
+                {
+                    name: 'native.Username',
+                    def: 'root',
+                    type: 'text',
+                    title: tools.translate(options.language, 'user'),
+                },
+                {
+                    name: 'native.Password',
+                    def: '',
+                    type: 'password',
+                    title: tools.translate(options.language, 'password'),
+                },
             ],
         },
     });

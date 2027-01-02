@@ -136,8 +136,18 @@ function addPanel(ip: string, info: PanelInfo, certain: boolean, options: Detect
         instance.comment ||= {};
         // the adapter is an MQTT client, and the panel has to be told the same broker
         instance.comment.inputs ||= [
-            { name: 'native.mqttIp', def: '', type: 'text', title: 'MQTT broker address' },
-            { name: 'native.mqttPort', def: 1883, type: 'number', title: 'MQTT broker port' },
+            {
+                name: 'native.mqttIp',
+                def: '',
+                type: 'text',
+                title: tools.translate(options.language, 'MQTT broker address'),
+            },
+            {
+                name: 'native.mqttPort',
+                def: 1883,
+                type: 'number',
+                title: tools.translate(options.language, 'MQTT broker port'),
+            },
         ];
     }
 
