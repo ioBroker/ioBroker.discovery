@@ -303,7 +303,7 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
-### **WORK IN PROGRESS**
+### 5.11.0 (2027-01-02)
 * (Garfonso) Detect a Raspberry Pi from the device tree of the host and propose the rpi2 adapter
 * (@GermanBluefox) The values a proposal asks for (user name, password, PIN, API key, ...) are labelled in the language of the installation, some of them were English only
 * (@GermanBluefox) Mi Home: the dialog that asks for the key was empty
@@ -332,13 +332,6 @@ Your device is not found? How to add the detection for an adapter is described i
 ### 5.9.0 (2026-12-17)
 * (GermanBluefox) Detect vacuum robots of Xiaomi, Roborock, Dreame and Viomi from their `_miio._udp` mDNS announcement and propose one mihome-vacuum instance per robot, with address and model filled in - the token comes from the Xiaomi Cloud login in the instance settings
 * (GermanBluefox) Detect Samsung TVs with Tizen (2016 and newer) from their Samsung UPnP answer, confirmed with a read-only `GET /api/v2/` on port 8001, and propose one samsung_tizen instance per TV with address, protocol, port and MAC address filled in - pairing is done in the instance settings
-
-### 5.8.0 (2026-12-12)
-* (Flyor) Detect FRITZ!Box routers from their UPnP description and propose the fb-guard adapter, with the address filled in
-* (ChristianPeymann) Detect Theben CONEXA 3.0 gateways via their HTTPS/Digest fingerprint and propose a conexa instance with the gateway address prefilled
-* (Azador) Detect Epson projectors from their answer to the ESC/VP.net connect request on port 3629 and propose one epson-esc-vp21 instance per projector
-* (@slimline33) Detect OpenEPaperLink access points from a read-only `GET /sysinfo` on port 80 (they announce nothing via mDNS or SSDP) and propose one openepaperlink instance with the access points in `native.aps`
-* (typhosj) Detect the IKEA DIRIGERA hub from its `_ihsp._tcp` mDNS announcement and propose one dirigera instance per hub, with its address filled in - pairing is done in the instance settings
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
