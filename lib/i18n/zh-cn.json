@@ -6,7 +6,6 @@
     "password": "密码",
     "Email": "电子邮件",
     "Key": "密钥",
-    "PIN for %s": "%s 的 PIN 码",
     "Enter the password in the instance settings": "请在实例设置中输入密码，密码会在那里加密保存。",
     "Lupusec username": "Lupusec 用户名",
     "Access code (LAN mode)": "访问码（局域网模式）",

@@ -6,7 +6,6 @@
     "password": "Hasło",
     "Email": "E-mail",
     "Key": "Klucz",
-    "PIN for %s": "PIN dla %s",
     "Enter the password in the instance settings": "Wpisać hasło w ustawieniach instancji, tam jest zapisywane w postaci zaszyfrowanej.",
     "Lupusec username": "Nazwa użytkownika Lupusec",
     "Access code (LAN mode)": "Kod dostępu (tryb LAN)",

@@ -6,7 +6,6 @@
     "password": "Password",
     "Email": "E-mail",
     "Key": "Chiave",
-    "PIN for %s": "PIN per %s",
     "Enter the password in the instance settings": "Inserire la password nelle impostazioni dell'istanza, dove viene salvata crittografata.",
     "Lupusec username": "Nome utente Lupusec",
     "Access code (LAN mode)": "Codice di accesso (modalità LAN)",

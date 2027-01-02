@@ -1,64 +1,157 @@
 'use strict';
 
 /**
- * Tests for the mydlink detection module: how the PIN of a device is announced to the adapter.
- *
- * Up to version 1 of its configuration mydlink converts the rows itself and takes a PIN with
- * `pinNotEncrypted` as plain text (migrateLegacyDevices() in src/lib/Config.ts of the adapter).
- * With `configVersion: 2` js-controller decrypts `devices.pin`.
+ * Tests for the mydlink detection module. The TXT records are the ones of real devices
+ * (DSP-W215 and DCH-S150 on _dhnap._tcp, DSP-W115 on _dcp._tcp), only shortened.
  */
 
 const assert = require('node:assert');
 const path = require('node:path');
 
+const tools = require(path.join('..', '..', 'build', 'lib', 'tools.js'));
 const mydlink = require(path.join('..', '..', 'build', 'lib', 'adapters', 'mydlink.js'));
 
-const IP = '192.0.2.20';
-
-/** The TXT record as main.ts hands it over: an object with numeric keys, each text behind its length */
-function txt(...texts) {
-    const bytes = Buffer.concat(texts.map(text => Buffer.concat([Buffer.from([text.length]), Buffer.from(text)])));
-    return Object.fromEntries([...bytes].map((byte, index) => [String(index), byte]));
-}
-
-function detect(existingInstances = []) {
-    const options = {
+function freshOptions(existingInstances = []) {
+    return {
         newInstances: [],
         existingInstances,
         enums: null,
-        language: 'de',
-        log: { debug() {}, info() {}, warn() {}, error() {} },
+        language: 'en',
+        log: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
     };
-    const device = {
-        _addr: IP,
-        _name: '_dhnap._tcp.local',
-        _mdns: { TXT: { data: txt('mac=aa:bb:cc:dd:ee:ff', 'model_number=DSP-W215', 'mydlink=true') } },
-    };
-    return new Promise(resolve => mydlink.detect(IP, device, options, () => resolve(options.newInstances)));
 }
 
-function configured(native) {
-    return [{ _id: 'system.adapter.mydlink.0', common: { name: 'mydlink' }, native }];
+/** TXT data as dns-packet 1.x decodes it: one buffer of length-prefixed strings */
+function txtBuffer(entries) {
+    return Buffer.concat(entries.map(entry => Buffer.concat([Buffer.from([entry.length]), Buffer.from(entry)])));
 }
 
-describe('mydlink', () => {
-    it('proposes a new instance and asks for the PIN as plain text', async () => {
-        const [instance] = await detect();
-        assert.strictEqual(instance.native.devices[0].mac, 'AA:BB:CC:DD:EE:FF');
-        assert.strictEqual(instance.native.devices[0].pinNotEncrypted, true);
-        assert.strictEqual(instance.comment.inputs[0].name, 'native.devices.0.pin');
-        assert.strictEqual(instance.comment.inputs[0].title, `PIN für ${IP}`);
+/** A device as the mdns method builds it */
+function mdnsDevice(name, ptr, txt) {
+    return {
+        _addr: '192.168.1.50',
+        _name: name,
+        _mdns: {
+            PTR: { name, data: ptr },
+            TXT: { name: ptr, data: txtBuffer(txt) },
+        },
+    };
+}
+
+const W215 = mdnsDevice('_dhnap._tcp.local', 'D-Link HNAP Service._dhnap._tcp.local', [
+    'mac=80:26:89:F0:53:E8',
+    'model_number=DSP-W215',
+    'hardware_ver=B2',
+    'mydlink=true',
+]);
+
+const W115 = mdnsDevice('_dcp._tcp.local', 'DSP-W115-6C09._dcp._tcp.local', [
+    'mac=180F76CC6C09',
+    'model=DSP-W115',
+    'hw_ver=A1',
+    'version=2.0',
+]);
+
+function detect(device, options, ip = '192.168.1.50') {
+    return new Promise(resolve => {
+        mydlink.detect(ip, device, options, (err, found, addr) => resolve({ err, found, addr }));
+    });
+}
+
+/** A device as the mdns method really builds it: the TXT record is an additional record and missing */
+function withoutTxt(device) {
+    return { ...device, _mdns: { PTR: device._mdns.PTR } };
+}
+
+/** Answers of /HNAP1/ for the tests, by IP */
+const hnapAnswers = {};
+const originalHttpGet = tools.httpGet;
+
+describe('mydlink detection', () => {
+    before(() => {
+        tools.httpGet = async link => {
+            const answer = hnapAnswers[new URL(link).hostname];
+            if (answer instanceof Error) {
+                throw answer;
+            }
+            return answer ?? null;
+        };
+    });
+    after(() => {
+        tools.httpGet = originalHttpGet;
     });
 
-    it('adds a row to an old configuration in the same way', async () => {
-        const [instance] = await detect(configured({ devices: [{ mac: '11:11:11:11:11:11' }] }));
-        assert.strictEqual(instance.native.devices[1].pinNotEncrypted, true);
-        assert.strictEqual(instance.comment.inputs[0].name, 'native.devices.1.pin');
+    it('proposes an instance without devices for an HNAP device with mydlink=true', async () => {
+        const options = freshOptions();
+        const { found } = await detect(W215, options);
+
+        assert.strictEqual(found, true);
+        assert.strictEqual(options.newInstances.length, 1);
+        assert.strictEqual(options.newInstances[0].common.name, 'mydlink');
+        assert.deepStrictEqual(options.newInstances[0].native, {});
+        assert.deepStrictEqual(options.newInstances[0].comment.add, ['DSP-W215 (192.168.1.50)']);
     });
 
-    it('does not announce plain text to a configuration whose PINs js-controller decrypts', async () => {
-        const [instance] = await detect(configured({ configVersion: 2, devices: [{ mac: '11:11:11:11:11:11' }] }));
-        assert.strictEqual('pinNotEncrypted' in instance.native.devices[1], false);
-        assert.strictEqual(instance.comment.inputs[0].name, 'native.devices.1.pin');
+    it('detects websocket devices on _dcp._tcp', async () => {
+        const options = freshOptions();
+        const { found } = await detect(W115, options);
+
+        assert.strictEqual(found, true);
+        assert.deepStrictEqual(options.newInstances[0].comment.add, ['DSP-W115 (192.168.1.50)']);
+    });
+
+    it('ignores an HNAP device without mydlink=true', async () => {
+        const options = freshOptions();
+        const device = mdnsDevice('_dhnap._tcp.local', 'D-Link HNAP Service._dhnap._tcp.local', [
+            'model_number=DIR-842',
+        ]);
+        const { found } = await detect(device, options);
+
+        assert.strictEqual(found, false);
+        assert.strictEqual(options.newInstances.length, 0);
+    });
+
+    it('proposes nothing if an instance exists, the adapter offers new devices itself', async () => {
+        const options = freshOptions([
+            { _id: 'system.adapter.mydlink.0', common: { name: 'mydlink' }, native: { devices: [] } },
+        ]);
+        const { found } = await detect(W115, options);
+
+        assert.strictEqual(found, true);
+        assert.strictEqual(options.newInstances.length, 0);
+    });
+
+    it('reads the model from /HNAP1/ if the TXT record is missing', async () => {
+        hnapAnswers['192.168.1.51'] = '<DeviceSettings><ModelName>DSP-W215</ModelName></DeviceSettings>';
+        const options = freshOptions();
+        const { found } = await detect(withoutTxt(W215), options, '192.168.1.51');
+
+        assert.strictEqual(found, true);
+        assert.deepStrictEqual(options.newInstances[0].comment.add, ['192.168.1.51']);
+    });
+
+    it('ignores a D-Link router on _dhnap._tcp without TXT record', async () => {
+        hnapAnswers['192.168.1.52'] = '<DeviceSettings><ModelName>DIR-842</ModelName></DeviceSettings>';
+        const options = freshOptions();
+        const { found } = await detect(withoutTxt(W215), options, '192.168.1.52');
+
+        assert.strictEqual(found, false);
+        assert.strictEqual(options.newInstances.length, 0);
+    });
+
+    it('takes an HNAP device that does not answer /HNAP1/ without login, like the DCH-S150', async () => {
+        hnapAnswers['192.168.1.53'] = new Error('500');
+        const options = freshOptions();
+        const { found } = await detect(withoutTxt(W215), options, '192.168.1.53');
+
+        assert.strictEqual(found, true);
+    });
+
+    it('detects websocket devices without TXT record by the service alone', async () => {
+        const options = freshOptions();
+        const { found } = await detect(withoutTxt(W115), options);
+
+        assert.strictEqual(found, true);
+        assert.deepStrictEqual(options.newInstances[0].comment.add, ['192.168.1.50']);
     });
 });

@@ -6,7 +6,6 @@
     "password": "Пароль",
     "Email": "Эл. почта",
     "Key": "Ключ",
-    "PIN for %s": "PIN-код для %s",
     "Enter the password in the instance settings": "Ввести пароль в настройках экземпляра, там он хранится в зашифрованном виде.",
     "Lupusec username": "Имя пользователя Lupusec",
     "Access code (LAN mode)": "Код доступа (режим LAN)",

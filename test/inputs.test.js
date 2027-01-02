@@ -111,10 +111,10 @@ describe('the titles of the values a proposal asks for', () => {
         assert.deepStrictEqual(strings, []);
     });
 
-    it('puts the address into the title of a PIN', () => {
-        assert.strictEqual(translate('de', 'PIN for %s', '192.168.1.5'), 'PIN für 192.168.1.5');
+    it('puts the value into a text with a placeholder', () => {
+        assert.strictEqual(translate('de', 'Required for %s', 'vis-2'), 'Benötigt für vis-2');
         for (const lang of LANGUAGES) {
-            assert.ok(translate(lang, 'PIN for %s', '192.168.1.5').includes('192.168.1.5'), lang);
+            assert.ok(translate(lang, 'Required for %s', 'vis-2').includes('vis-2'), lang);
         }
     });
 });

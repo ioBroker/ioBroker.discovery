@@ -6,7 +6,6 @@
     "password": "Wachtwoord",
     "Email": "E-mail",
     "Key": "Sleutel",
-    "PIN for %s": "PIN voor %s",
     "Enter the password in the instance settings": "Het wachtwoord invullen in de instantie-instellingen, daar wordt het versleuteld opgeslagen.",
     "Lupusec username": "Lupusec-gebruikersnaam",
     "Access code (LAN mode)": "Toegangscode (LAN-modus)",

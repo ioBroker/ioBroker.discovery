@@ -6,7 +6,6 @@
     "password": "Passwort",
     "Email": "E-Mail",
     "Key": "Schlüssel",
-    "PIN for %s": "PIN für %s",
     "Enter the password in the instance settings": "Das Passwort in den Instanzeinstellungen eintragen, dort wird es verschlüsselt gespeichert.",
     "Lupusec username": "Lupusec-Benutzername",
     "Access code (LAN mode)": "Zugangscode (LAN-Modus)",
