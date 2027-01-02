@@ -139,8 +139,18 @@ function askForAccount(options: DetectOptions): void {
     }
     instance.comment ||= {};
     instance.comment.inputs ||= [
-        { name: 'native.username', def: '', type: 'text', title: 'TP-Link account (e-mail)' },
-        { name: 'native.password', def: '', type: 'password', title: 'TP-Link password' },
+        {
+            name: 'native.username',
+            def: '',
+            type: 'text',
+            title: tools.translate(options.language, 'TP-Link account (e-mail)'),
+        },
+        {
+            name: 'native.password',
+            def: '',
+            type: 'password',
+            title: tools.translate(options.language, 'TP-Link password'),
+        },
     ];
 }
 

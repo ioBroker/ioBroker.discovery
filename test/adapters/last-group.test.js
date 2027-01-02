@@ -85,17 +85,21 @@ describe('siegenia detection', () => {
         );
     });
 
-    it('fills a row of the device table with the adapter own defaults', async () => {
+    it('fills a row of the device table, without a password the adapter could not decrypt', async () => {
         const options = freshOptions();
 
         const { found } = await detect(siegenia, mdnsDevice('Fenster'), options, '192.168.1.40');
 
         assert.strictEqual(found, true);
         assert.deepStrictEqual(options.newInstances[0].native.devices, [
-            { ip: '192.168.1.40', name: 'Fenster', user: 'user', password: '0000' },
+            { ip: '192.168.1.40', name: 'Fenster', user: 'user', password: '' },
         ]);
-        // every device has its own PIN, so it is asked for
-        assert.strictEqual(options.newInstances[0].comment.inputs.length, 2);
+        // every device has its own PIN, the dialog says where to enter it
+        const [user, hint, ...others] = options.newInstances[0].comment.inputs;
+        assert.strictEqual(others.length, 0);
+        assert.strictEqual(user.name, 'native.devices.0.user');
+        assert.strictEqual(hint.type, 'comment');
+        assert.strictEqual(hint.name, undefined);
     });
 
     it('collects a second device in the same instance', async () => {

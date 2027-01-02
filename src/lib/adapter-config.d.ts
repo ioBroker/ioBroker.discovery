@@ -5,9 +5,9 @@ declare global {
         interface AdapterConfig {
             /** Time a single ping is allowed to take, in ms */
             pingTimeout: number;
-            /** Restrict the ping scan to this local address instead of scanning every interface */
+            /** An address of one more network to ping, besides the networks of the interfaces of this host (e.g. the LAN outside a Docker container) */
             pingOwnIP: string;
-            /** Netmask that goes with `pingOwnIP` */
+            /** Netmask of the network of `pingOwnIP`, empty means 255.255.255.0 */
             pingOwnNetmask: string;
             /** How many addresses are pinged at once */
             pingBlock: number;

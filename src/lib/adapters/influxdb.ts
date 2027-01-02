@@ -68,13 +68,13 @@ export function detect(ip: string, device: DiscoveryDevice, options: DetectOptio
                                 name: 'native.user',
                                 def: '',
                                 type: 'text', // text, checkbox, number, select, password. Select requires
-                                title: 'user' // see translation in words.js
+                                title: 'user'
                             },
                             {
                                 name: 'native.password',
                                 def: '',
                                 type: 'password',
-                                title: 'password' // see translation in words.js
+                                title: 'password'
                             }
                         ]*/
                         },

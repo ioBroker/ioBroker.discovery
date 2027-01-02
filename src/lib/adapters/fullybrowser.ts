@@ -104,7 +104,7 @@ function addInstance(ip: string, info: FullyInfo, options: DetectOptions): boole
                 name: 'native.tableDevices.0.restPassword',
                 def: '',
                 type: 'password',
-                title: 'Fully Kiosk remote admin password',
+                title: tools.translate(options.language, 'Fully Kiosk remote admin password'),
             });
         }
     }

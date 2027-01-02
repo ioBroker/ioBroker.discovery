@@ -145,3 +145,90 @@ describe('tools.httpGet', () => {
         }
     });
 });
+
+describe('tools.joinMulticastGroup', () => {
+    const os = require('node:os');
+    const dgram = require('node:dgram');
+    const group = '239.12.255.254';
+    const toolsPath = require.resolve(path.join('..', 'build', 'lib', 'tools.js'));
+    const original = os.networkInterfaces;
+
+    /** Load the module with other addresses, it only asks for them once */
+    function load(addresses) {
+        os.networkInterfaces = () =>
+            Object.fromEntries(
+                Object.entries(addresses).map(([name, ips]) => [
+                    name,
+                    ips.map(address => ({ address, family: 'IPv4', internal: false })),
+                ]),
+            );
+        delete require.cache[toolsPath];
+        const module = require(toolsPath);
+        module.getIP4addresses();
+        return module;
+    }
+
+    afterEach(() => {
+        os.networkInterfaces = original;
+        delete require.cache[toolsPath];
+    });
+
+    /** Behaves like the system: it knows the group per interface */
+    function createSocket(addresses, broken = []) {
+        const joined = new Set();
+        return {
+            joined,
+            addMembership(_group, ip) {
+                const name = Object.keys(addresses).find(item => addresses[item].includes(ip));
+                if (broken.includes(name)) {
+                    throw Object.assign(new Error('addMembership ENODEV'), { code: 'ENODEV' });
+                }
+                if (joined.has(name)) {
+                    throw Object.assign(new Error('addMembership EADDRINUSE'), { code: 'EADDRINUSE' });
+                }
+                joined.add(name);
+            },
+        };
+    }
+
+    it('is quiet if an interface has several addresses, like the master of a redundant pair', () => {
+        const addresses = { ens3: ['192.168.1.12', '192.168.1.10'], ens4: ['10.99.0.2'] };
+        const socket = createSocket(addresses);
+        const errors = [];
+        assert.strictEqual(
+            load(addresses).joinMulticastGroup(socket, group, (dev, e) => errors.push([dev.ip, e.message])),
+            2,
+        );
+        assert.deepStrictEqual([...socket.joined], ['ens3', 'ens4']);
+        assert.deepStrictEqual(errors, []);
+    });
+
+    it('reports an interface that does not work, and goes on with the others', () => {
+        const addresses = { docker0: ['172.17.0.1'], eth0: ['192.168.1.5'] };
+        const errors = [];
+        const socket = createSocket(addresses, ['docker0']);
+        const joined = load(addresses).joinMulticastGroup(socket, group, (dev, e) => errors.push([dev.name, e.message]));
+        assert.strictEqual(joined, 1);
+        assert.deepStrictEqual(errors, [['docker0', 'addMembership ENODEV']]);
+    });
+
+    it('does not throw with a real socket that has the group already', done => {
+        const { address } = Object.values(original())
+            .flat()
+            .find(({ family, internal }) => family === 'IPv4' && !internal) || { address: '127.0.0.1' };
+        const socket = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+        socket.bind(0, () => {
+            // the same address twice is what two addresses of one interface are for the system
+            const module = load({ eth0: [address, address] });
+            const errors = [];
+            assert.strictEqual(
+                module.joinMulticastGroup(socket, group, (_dev, e) => errors.push(e.message)),
+                1,
+            );
+            assert.deepStrictEqual(errors, []);
+            // Linux and macOS, Windows
+            assert.throws(() => socket.addMembership(group, address), /EADDRINUSE|EINVAL/);
+            socket.close(done);
+        });
+    });
+});

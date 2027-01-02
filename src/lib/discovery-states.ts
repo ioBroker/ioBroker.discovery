@@ -13,6 +13,8 @@ import type { DiscoveryDevice } from './types';
 export const FIRST_AUTO_DETECT_DELAY = 120000;
 /** A scan costs minutes of network traffic, so anything below this is refused */
 export const MIN_AUTO_DETECT_MINUTES = 5;
+/** The same as `native.autoDetectInterval` in io-package.json and the default in admin/jsonConfig.json */
+export const DEFAULT_AUTO_DETECT_MINUTES = 240;
 /** The `once` pseudo device stands for this host itself and is not a find */
 const NOT_A_DEVICE = '0.0.0.0';
 
@@ -164,7 +166,7 @@ export function autoDetectMethods(config: AutoDetectConfig): string[] {
  * Minutes between two scheduled scans, with the lower bound applied.
  *
  * The value can arrive as a string from an older instance configuration, and an empty or
- * unreadable one falls back to an hour.
+ * unreadable one falls back to {@link DEFAULT_AUTO_DETECT_MINUTES}.
  *
  * @param config the instance configuration
  */
@@ -172,7 +174,7 @@ export function autoDetectMinutes(config: AutoDetectConfig): number {
     const minutes = parseInt(config?.autoDetectInterval as string, 10);
     if (!Number.isFinite(minutes)) {
         // nothing usable was configured - an instance from before this field existed
-        return 60;
+        return DEFAULT_AUTO_DETECT_MINUTES;
     }
     // a number was given, so it is honoured as far as the lower bound allows
     return Math.max(MIN_AUTO_DETECT_MINUTES, minutes);

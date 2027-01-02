@@ -52,7 +52,7 @@ src/
   lib/types.ts             every shared interface
   lib/adapter-config.d.ts  typed this.config, mirrors io-package.json native
   lib/tools.ts             helpers used by the detection modules
-  lib/words.ts             translation dictionary
+  lib/words.ts             translate(): the texts of lib/i18n, keyed by the English text or a short summary of it (see words.ts)
   lib/methods/*.ts         12 discovery methods (methods/ble/scan.ts is the noble process of `ble`)
   lib/adapters/*.ts        173 detection modules
   lib/ble.ts               what the BLE method hears, and the helpers of the modules of type `ble`
@@ -61,7 +61,7 @@ src/
   lib/repository.ts        which detection modules a scan runs - those of the active repository
   types/*.d.ts             ambient declarations for npm packages without typings
 scripts/proposedAdapters.js  the build check of #508, not shipped
-lib/i18n/*.json            translation data for the discovery results, not read by any code (Weblate target)
+lib/i18n/*.json            the texts of the discovery results (Weblate target), read by src/lib/words.ts; en.json holds the English text
 admin/jsonConfig.json      the settings dialog, English texts only
 admin/i18n/*.json          those texts in 11 languages, keyed by the English one
 src-admin/                 the React component of the device tab, built with vite + module federation
@@ -260,6 +260,12 @@ Key helpers used by the detection modules:
 - `findInstance(options, name, filter)` - finds an existing adapter instance by name and native config filter
 - `getOwnAddress(ip)` - finds the local IP on the same subnet as the target
 - `testSerialPort(name, options, baudRates, onOpen, onReceived, callback)` - serial port probe
+- `translate(options.language, text, ...args)` - looks a text up in `lib/i18n`. Every `title` of `comment.inputs` goes
+  through it, in all eleven languages - `test/inputs.test.js` reads the modules and fails otherwise. `comment.add` of
+  such a proposal has to be a list: admin up to 8.5.4 shows an empty dialog for a bare string. The `name` of an input is
+  a path with dots (`native.devices.0.pin`, no brackets). Admin up to 8.5.4 writes the value as plain text even when
+  the field is in `encryptedNative` of the adapter, which then reads garbage; later versions encrypt it, unless the row
+  says `<attribute>NotEncrypted: true`. A field that the adapter decrypts itself must never be an input
 
 `testPort`, `ssdpScan`, `httpGet` and `getLocationDesc` accept several argument shapes; the overloads in `tools.ts` describe exactly which ones.
 
@@ -281,6 +287,6 @@ These were faithfully translated rather than fixed, so that the refactoring diff
 - `tools.getLocationDesc()` reads `_locationDesc` but writes `w_locationDesc`, so the cache never hits
 - `tools.httpGet()` reports twice when a non-200 answer carries a body
 - `methods/mdns.ts` has an inverted `typeof self !== 'object'` guard
-- `methods/hf-lpb100.ts` and `methods/speedwire.ts` call `log.console.error`, which does not exist
+- `methods/hf-lpb100.ts` calls `log.console.error`, which does not exist
 - `adapters/bshb.ts` calls `options.log.warning`, which does not exist
 - `adapters/broadlink2.ts` calls `socket.sendto`, which does not exist on a dgram socket
