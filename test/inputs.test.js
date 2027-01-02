@@ -54,7 +54,10 @@ function collectInputs() {
     return inputs;
 }
 
-describe('the titles of the values a proposal asks for', () => {
+describe('the titles of the values a proposal asks for', function () {
+    // every module is parsed, which takes longer than the default on a busy machine
+    this.timeout(30_000);
+
     const inputs = collectInputs();
 
     it('finds the inputs of the modules', () => {
