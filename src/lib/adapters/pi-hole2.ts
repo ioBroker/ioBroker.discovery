@@ -65,7 +65,7 @@ function addInstance(ip: string, options: DetectOptions): boolean {
                     name: 'native.password',
                     def: '',
                     type: 'password',
-                    title: 'Pi-hole app password',
+                    title: tools.translate(options.language, 'Pi-hole app password'),
                 },
             ],
         },

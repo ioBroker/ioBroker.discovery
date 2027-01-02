@@ -82,7 +82,14 @@ export function detect(ip: string, _device: DiscoveryDevice, options: DetectOpti
                 // apiToken is in encryptedNative of openwa, and the dialog writes inputs to native unencrypted -
                 // so the key is entered in the instance settings, never here. sessionID is not encrypted.
                 text: 'Enter the API key from the OpenWA dashboard in the instance settings',
-                inputs: [{ name: 'native.sessionID', def: '', type: 'text', title: 'OpenWA session (ID or name)' }],
+                inputs: [
+                    {
+                        name: 'native.sessionID',
+                        def: '',
+                        type: 'text',
+                        title: tools.translate(options.language, 'OpenWA session (ID or name)'),
+                    },
+                ],
             },
         });
         finish(true);

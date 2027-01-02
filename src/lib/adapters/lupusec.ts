@@ -2,41 +2,16 @@ import * as tools from '../tools';
 import type { DetectCallback, DetectOptions, DiscoveryDevice } from '../types';
 
 function addDevice(ip: string, device: DiscoveryDevice, options: DetectOptions, callback: DetectCallback): void {
-    let instance = tools.findInstance(
-        options,
-        'lupusec',
-        obj => obj.native.alarm_host === ip || obj.native.alarm_host === device._name,
-    );
+    // `alarm_hostname` is what the adapter reads, and it may carry a port. Proposals of this module used to
+    // write `alarm_host`, which the adapter does not know.
+    let instance = tools.findInstance(options, 'lupusec', obj => {
+        const host = String(obj.native.alarm_hostname || obj.native.alarm_host || '').split(':')[0];
+        return !!host && (host === ip || host === device._name);
+    });
 
     if (!instance) {
         const id = tools.getNextInstanceID('lupusec', options);
         const name = device._name ? device._name : '';
-
-        tools.words.alarm_user = {
-            de: 'Lupusec Benutzer eingeben',
-            en: 'Lupusec username',
-            ru: 'Имя пользователя Lupusec',
-            pt: 'Nome de usuário do Lupusec',
-            nl: 'Lupusec-gebruikersnaam',
-            fr: "Nom d'utilisateur Lupusec",
-            it: 'Nome utente Lupusec',
-            es: 'Nombre de usuario de Lupusec',
-            pl: 'Nazwa użytkownika Lupusec',
-            'zh-cn': 'Lupusec用户名',
-        };
-
-        tools.words.alarm_password = {
-            de: 'Lupusec Passwort für Benutzer eingeben',
-            en: 'Lupusec password for username',
-            ru: 'Lupusec пароль',
-            pt: 'Lupusec password for username',
-            nl: 'Lupusec-wachtwoord voor gebruikersnaam',
-            fr: "Mot de passe Lupusec pour le nom d'utilisateur",
-            it: 'Lupusec password per username',
-            es: 'Contraseña de Lupusec para nombre de usuario',
-            pl: 'Hasło Lupusec dla nazwy użytkownika',
-            'zh-cn': '用户名的Lupusec密码',
-        };
 
         instance = {
             _id: id,
@@ -45,33 +20,25 @@ function addDevice(ip: string, device: DiscoveryDevice, options: DetectOptions, 
                 title: `Lupusec (${ip}${name ? ` - ${name}` : ''})`,
             },
             native: {
-                alarm_host: ip,
-                alarm_port: 80,
+                alarm_hostname: ip,
                 alarm_https: false,
             },
             comment: {
-                add: `Lupusec (${[name, ip].join(',')})`,
+                add: [`Lupusec (${[name, ip].join(',')})`],
                 inputs: [
                     {
                         name: 'native.alarm_user',
                         def: '',
                         type: 'text', // text, checkbox, number, select, password. Select requires
-                        title: 'Lupusec Username', // tools.translate(options.language, 'alarm_user') // see translation in words.js
+                        title: tools.translate(options.language, 'Lupusec username'),
                     },
                     {
-                        name: 'native.alarm_password',
-                        def: '',
-                        type: 'password', // text, checkbox, number, select, password. Select requires
-                        title: 'Lupusec Password', // tools.translate(options.language, 'alarm_password') // see translation in words.js
+                        // alarm_password is in encryptedNative of lupusec, and admin up to 8.5.4 writes the inputs
+                        // to native unencrypted. So this is a line of text only, without a `name`.
+                        def: tools.translate(options.language, 'Enter the password in the instance settings'),
+                        type: 'comment',
+                        title: '',
                     },
-                    /*,
-                     {
-                     name: 'native.alarm_password_confirm',
-                     def: '',
-                     type: 'password', // text, checkbox, number, select, password. Select requires
-                     title: 'Confirm Lupusec Password' // tools.translate(options.language, 'alarm_password') // see translation in words.js
-                     }
-                     */
                 ],
             },
         };

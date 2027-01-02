@@ -38,18 +38,18 @@ function addInstance(
                 bind: tools.getOwnAddress(ip),
             },
             comment: {
-                add: `Xiaomi Mi Home - ${ip}`,
+                add: [`Xiaomi Mi Home - ${ip}`],
                 inputs: [
                     {
                         name: 'native.key',
                         def: '',
                         type: 'text', // text, checkbox, number, select, password. Select requires
-                        title: 'Key', // see translation in words.js
+                        title: tools.translate(options.language, 'Key'),
                     },
                     {
                         def: 'https://github.com/ioBroker/ioBroker.mihome#requirements',
                         type: 'link',
-                        title: tools.translate(options.language, 'See description of key here '), // see translation in words.js
+                        title: tools.translate(options.language, 'See description of key here'),
                     },
                 ],
             },

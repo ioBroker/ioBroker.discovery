@@ -6,19 +6,6 @@ const reFriendlyName = /<friendlyName>([^<]*)<\/friendlyName>/;
 const reModelName = /<modelName>([^<]*)<\/modelName>/i;
 const reUniqueID = /<serialNumber>([^<]*)<\/serialNumber>/i; //same as getDeviceInfo:system_id
 
-tools.words['used for Yamaha Musiccast devices'] = {
-    en: 'used for Yamaha Musiccast devices',
-    de: 'Stellt eine Verbindung zu Yamaha Multicast Geräten her und ermöglicht die Steuerung.',
-    ru: 'используется для устройств Yamaha Musiccast',
-    pt: 'usado para dispositivos Yamaha Musiccast',
-    nl: 'gebruikt voor Yamaha Musiccast-apparaten',
-    fr: 'utilisé pour les appareils Yamaha Musiccast',
-    it: 'usato per i dispositivi Yamaha Musiccast',
-    es: 'utilizado para dispositivos Yamaha Musiccast',
-    pl: 'używany do urządzeń Yamaha Musiccast',
-    'zh-cn': '用于Yamaha Musiccast设备',
-};
-
 export function detect(ip: string, device: DiscoveryDevice, options: DetectOptions, callback: DetectCallback): void {
     tools.httpGet(`http://${ip}:49154/MediaRenderer/desc.xml`, (error, data): void => {
         if (!error && data && reyxcControl.test(data)) {

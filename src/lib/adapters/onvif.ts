@@ -9,18 +9,6 @@ function addInstance(device: DiscoveryDevice, options: DetectOptions, cb: (...ar
     // device - additional info about device
     // options.log - logger
     // options.language - system language
-    tools.words.comments = {
-        en: 'Warning! All Cameras/NVT on the network must have the same user',
-        de: 'Warnung! Alle Kameras/NVT im Netzwerk müssen denselben Benutzer haben',
-        ru: 'Предупреждение! Все камеры/NVT в сети должны иметь одного и того же пользователя',
-        pt: 'Atenção! Todas as câmeras/NVT na rede devem ter o mesmo usuário',
-        nl: "Waarschuwing! Alle camera's/NVT op het netwerk moeten dezelfde gebruiker hebben",
-        fr: 'Avertissement! Toutes les caméras/NVT sur le réseau doivent avoir le même utilisateur',
-        it: 'Avvertimento! Tutte le telecamere/NVT sulla rete devono avere lo stesso utente',
-        es: '¡Advertencia! Todas las cámaras/NVT en la red deben tener el mismo usuario',
-        pl: 'Ostrzeżenie! Wszystkie kamery/NVT w sieci muszą mieć tego samego użytkownika',
-        'zh-cn': '警告！网络上的所有摄像机/ NVT必须具有相同的用户',
-    };
 
     let instance = tools.findInstance(options, 'onvif', obj => {
         options.log.debug(`Onvif. obj = ${JSON.stringify(obj)}`);
@@ -28,7 +16,7 @@ function addInstance(device: DiscoveryDevice, options: DetectOptions, cb: (...ar
     });
 
     if (!instance) {
-        const comment = `Cameras/NVT - ${device.count} (${tools.translate(options.language, 'comments')})`;
+        const comment = `Cameras/NVT - ${device.count} (${tools.translate(options.language, 'ONVIF: all cameras on the network need the same user')})`;
         const id = tools.getNextInstanceID('onvif', options);
 
         instance = {
@@ -45,7 +33,7 @@ function addInstance(device: DiscoveryDevice, options: DetectOptions, cb: (...ar
                         name: 'native.user',
                         def: 'admin',
                         type: 'text', // text, checkbox, number, select, password. Select requires
-                        title: 'user', // see translation in words.js
+                        title: tools.translate(options.language, 'user'),
                         options: {
                             // example for select
                             name1: 'value1',
@@ -57,7 +45,7 @@ function addInstance(device: DiscoveryDevice, options: DetectOptions, cb: (...ar
                         name: 'native.password',
                         def: 'admin',
                         type: 'password',
-                        title: 'password', // see translation in words.js
+                        title: tools.translate(options.language, 'password'),
                     },
                 ],
             },

@@ -10,13 +10,13 @@
 [![Downloads](https://img.shields.io/npm/dm/iobroker.discovery.svg)](https://www.npmjs.com/package/iobroker.discovery)
 **Detect devices with all known methods.**
 
-This is a special adapter that tries to find all possible devices that can be reachable from the iobroker host.
-Just now it can detect via ping, UPnP (serial planned).
+The adapter searches the network and the interfaces of the ioBroker host for devices and services and proposes adapter
+instances for them. It searches with ping, UPnP, mDNS, UDP broadcasts, serial ports, Bluetooth LE, TR-064 and SMA Speedwire.
 
 **This adapter uses Sentry libraries to automatically report exceptions and code errors to the developers.** 
 For more details and for information on how to disable the error reporting, see [Sentry-Plugin Documentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry)! Sentry reporting is used starting with js-controller 3.0.
 
-## Actually supported
+## Currently supported
 
 ### Automatically Discovered
 
@@ -41,7 +41,7 @@ For more details and for information on how to disable the error reporting, see 
 - CUL / culfw (Serial)
 - Daikin climate control
 - deConz
-- Denon /Marantz
+- Denon / Marantz
 - Deye inverter data collector
 - DoorBird
 - DS18B20 1-Wire sensors
@@ -149,7 +149,7 @@ For more details and for information on how to disable the error reporting, see 
 - Pylontech / Pytes batteries (Serial 115200)
 - Reolink cameras
 - Resol / VBus
-- RFLink (Serial 57600baud)
+- RFLink (Serial 57600)
 - Samsung TVs with Tizen (samsung_tizen)
 - SamsungTV
 - Schwörer VentCube
@@ -211,8 +211,10 @@ For more details and for information on how to disable the error reporting, see 
 ## If the adapter cannot find IPs ...
 
 The adapter pings the network of the IP of the current host (x.y.z.1..255). Additionally, UPnP and mDNS are used to detect IPs.  
-If not all IPs are found then please check that the iobroker user can execute `/bin/ping`. 
-You can execute `sudo setcap cap_net_raw+p /bin/ping` to add missing capabilities/permissions.
+If not all IPs are found, check that the iobroker user can execute `/bin/ping`.
+Run `sudo setcap cap_net_raw+p /bin/ping` to add the missing capability.
+For a network this host has no interface in (e.g. the LAN outside a Docker container), enter an address of that network
+under **Also scan the network of this address** in the instance settings.
 
 ## Bluetooth
 
@@ -254,7 +256,7 @@ in where the adapter keeps one.
 ## Instance settings
 
 The instance has a settings dialog with two tabs. **Settings** carries a *Start a scan now* button, the live state of
-a running scan (progress, devices found, adapters proposed) and everything below; **Devices** lists what the last scan
+a running scan (progress, devices found, instances proposed) and everything below; **Devices** lists what the last scan
 found.
 
 The dialog is new. An installation that was set up before it existed keeps `adminUI.config: "none"` in its objects,
@@ -263,11 +265,12 @@ and logs it. If the settings button is still missing afterwards, reload the admi
 
 ## Scheduled scan
 
-By default, the adapter only searches when the discovery dialog in admin asks it to. In the
-instance settings it can be told to search on its own instead: switch on **Run a scan on a
-timer**, set the interval and pick the methods it should use. Nothing picked means every
-method. Five minutes is the shortest interval accepted, and the first scheduled scan starts
-two minutes after the adapter does, so a booting host is left alone.
+Besides the scans started from the discovery dialog in admin or with the *Start a scan now* button, the adapter
+searches on its own while **Run a scan on a timer** is switched on in the instance settings. The option is on by
+default. Set the interval in **Minutes between two scans** and pick the methods under **Methods to run**. Nothing
+picked means mdns, ping, udp and upnp. Five minutes is the shortest interval accepted, and the first scheduled scan
+starts two minutes after the adapter does, so a booting host is left alone. Switch the option off to scan only on
+request.
 
 A scan started from the discovery dialog always wins - if one is running when the timer fires,
 that turn is skipped and the next one comes at the regular interval.
@@ -300,7 +303,19 @@ Your device is not found? How to add the detection for an adapter is described i
 -->
 ## Changelog
 ### **WORK IN PROGRESS**
+* (@GermanBluefox) The values a proposal asks for (user name, password, PIN, API key, ...) are labelled in the language of the installation, some of them were English only
+* (@GermanBluefox) Mi Home: the dialog that asks for the key was empty
+* (@GermanBluefox) Lupusec: the address is proposed in `alarm_hostname`, where the adapter reads it, and a configured instance is recognised. The dialog asks for the user name, the password is entered in the instance settings
+* (@GermanBluefox) Siegenia: the user name from the dialog arrives in the row of the device, the password is entered in the instance settings
 * (Garfonso) mydlink: detect the newer websocket devices (e.g. DSP-W115, DSP-W245) on `_dcp._tcp`, and HNAP devices also without their TXT record, which the mdns method does not keep. Only the instance is proposed - the adapter finds the devices itself and asks for the PIN in its device manager
+* (@GermanBluefox) Ping: a timeout of more than one second counted in full for the first scan only. The settings no longer offer less than one second, which was never used
+* (@GermanBluefox) Ping: the additional network in the settings works without a netmask too (255.255.255.0)
+* (@GermanBluefox) Settings: the answer of the button "Start a scan now" is translated, the help of the netmask names the widest range that is scanned, and the interval of the scheduled scan has the same default everywhere, four hours
+* (@GermanBluefox) Redundant pair of js-controller: the mode is `cold`, only the host that is the master scans the network
+* (@GermanBluefox) Fixed: on a host with several IP addresses on one network interface, e.g. the master of a redundant pair, a scan with the method `speedwire` ended the instance with `addMembership EADDRINUSE`, and sma-em wrote a warning at every scan
+
+### 5.10.2 (2027-01-01)
+* (@Apollon77) Revised all texts and the translations
 
 ### 5.10.1 (2026-12-21)
 * (brewtalist) Detect the MARO Model 1 espresso machine from its `_maro._tcp` mDNS announcement, confirmed by a TLS handshake against the MARO Root CA, and propose one maro instance per machine with its address filled in - the API token is entered in the instance settings
@@ -323,23 +338,13 @@ Your device is not found? How to add the detection for an adapter is described i
 * (@slimline33) Detect OpenEPaperLink access points from a read-only `GET /sysinfo` on port 80 (they announce nothing via mDNS or SSDP) and propose one openepaperlink instance with the access points in `native.aps`
 * (typhosj) Detect the IKEA DIRIGERA hub from its `_ihsp._tcp` mDNS announcement and propose one dirigera instance per hub, with its address filled in - pairing is done in the instance settings
 
-### 5.7.0 (2026-12-12)
-* (typhosj) Detect GoodWe inverters with the WiFi/LAN dongle 2.0 over Modbus TCP (port 502) when they stay silent on UDP 8899 (#527)
-* (GermanBluefox) New discovery method "ble": it listens 30 s to Bluetooth LE advertisements - through ble-gateway if one runs, else with the controller of the host when no other adapter holds it - and proposes ble (BTHome, Xiaomi, RuuviTag), wattcycle, homekit-controller, matter, easee, nubert-sub and witmotion for the devices it recognises
-* (GermanBluefox) Victron Cerbo GX: the address is proposed in `mqttHost`, where the adapter reads it, and a configured instance is recognised - it was `host`, so an existing instance got a second proposal
-* (GermanBluefox) A Shelly the user renamed is recognised whichever name it announces first: it answers with the given name and with its original `shelly...` one side by side, and only the first was looked at
-* (GermanBluefox) No more "extension" of a configured shelly, esphome, wled, sonoff, ipp, ... instance with every device the scan found: these adapters find their devices themselves, and applying it changed nothing - it only stood in the list and in the badge of the discovery button. A Matter device waiting to be commissioned is still offered next to a configured matter instance
-* (GermanBluefox) The device table names the proposed adapter for every device of a shared proposal (shelly, esphome, wled, sonoff, matter, the Bluetooth devices, ...) - it did only for the first one, the further devices were listed in the proposal but showed none
-* (GermanBluefox) The number of devices found is written once more at the end of the search, so that a method that reports its devices only at its end (ble) is not shown with none
-* (GermanBluefox) Updated packages, among them node-ssdp 6: the UPnP search runs with one client now, which also receives the announcements on port 1900, and ends with a warning when that port cannot be bound
-
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
 ## License
 
 The MIT License (MIT)
 
-Copyright (c) 2017-2026, Denis Haev ak Bluefox <dogafox@gmail.com>
+Copyright (c) 2017-2027, Denis Haev ak Bluefox <dogafox@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
