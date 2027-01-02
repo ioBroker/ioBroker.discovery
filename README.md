@@ -147,6 +147,7 @@ For more details and for information on how to disable the error reporting, see 
 - Plex
 - Proxmox
 - Pylontech / Pytes batteries (Serial 115200)
+- Raspberry Pi (rpi2, the host discovery runs on)
 - Reolink cameras
 - Resol / VBus
 - RFLink (Serial 57600)
@@ -303,6 +304,7 @@ Your device is not found? How to add the detection for an adapter is described i
 -->
 ## Changelog
 ### **WORK IN PROGRESS**
+* (Garfonso) Detect a Raspberry Pi from the device tree of the host and propose the rpi2 adapter
 * (@GermanBluefox) The values a proposal asks for (user name, password, PIN, API key, ...) are labelled in the language of the installation, some of them were English only
 * (@GermanBluefox) Mi Home: the dialog that asks for the key was empty
 * (@GermanBluefox) Lupusec: the address is proposed in `alarm_hostname`, where the adapter reads it, and a configured instance is recognised. The dialog asks for the user name, the password is entered in the instance settings
