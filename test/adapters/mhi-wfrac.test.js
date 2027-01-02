@@ -1,10 +1,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
 const detector = require('../../build/lib/adapters/mhi-wfrac');
+const { toEntries } = require('../../build/lib/methods/mdns/client');
+const { SERVICES } = require('../../build/lib/methods/mdns/services');
 
 function options(existingInstances = []) {
     return { existingInstances, newInstances: [], log: { debug() {} } };
@@ -118,28 +117,21 @@ describe('MHI WF-RAC mDNS discovery', () => {
         assert.equal(config.newInstances.length, 0);
     });
 
-    // mdns-discovery emits individual records. Like the core's addDevice(), collect
+    // The mdns method reports individual records. Like the core's addDevice(), collect
     // them per sender before calling the detector. These fixtures have one record per type.
     function parsedAnnouncement(mac, ip, sender = ip, port = 51443) {
-        const Mdns = require('mdns-discovery');
-        const browser = new Mdns({ name: '_beaver._tcp.local', find: '*', details: true });
         const device = { _addr: sender, _mdns: {} };
-        browser.on('entry', entry => {
-            for (const type of ['PTR', 'SRV', 'TXT', 'A']) {
-                if (entry[type]) {
-                    device._mdns[type] = { ...device._mdns[type], ...entry[type] };
-                }
-            }
-        });
         const fixture = announcement(mac, port)._mdns;
         // Separate packets also occur in practice; detection runs after the scan.
         for (const record of [
             { type: 'PTR', name: fixture.PTR.name, data: fixture.PTR.data },
             { type: 'SRV', name: fixture.SRV.name, data: fixture.SRV.data },
-            { type: 'TXT', name: fixture.TXT.name, data: [] },
+            { type: 'TXT', name: fixture.TXT.name, data: Buffer.alloc(0) },
             { type: 'A', name: `${mac}.local`, data: ip },
         ]) {
-            browser.onPacket({ answers: [record] }, { address: sender });
+            for (const entry of toEntries([record], sender)) {
+                device._mdns[record.type] = { ...device._mdns[record.type], ...entry[record.type] };
+            }
         }
         return device;
     }
@@ -190,27 +182,6 @@ describe('MHI WF-RAC mDNS discovery', () => {
     });
 
     it('queries the beaver service in the discovery mDNS method', () => {
-        let queried;
-        class Browser {
-            constructor(settings) {
-                queried = settings.name;
-            }
-            on() {}
-            run(done) {
-                done();
-            }
-            close() {}
-        }
-        const context = {
-            exports: {},
-            setTimeout,
-            require(name) {
-                return name === 'mdns-discovery' ? Browser : require(name);
-            },
-        };
-        vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../build/lib/methods/mdns.js'), 'utf8'), context);
-        const method = { timeout: 1000, setTimeout() {}, done() {}, log: { info() {} } };
-        context.exports.browse.call(method, method);
-        assert.ok(queried.includes('_beaver._tcp.local'));
+        assert.ok(SERVICES.includes('_beaver._tcp.local'));
     });
 });

@@ -303,6 +303,10 @@ Your device is not found? How to add the detection for an adapter is described i
 	### **WORK IN PROGRESS**
 -->
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) mDNS: the adapter sends the queries and reads the answers itself. The package `mdns-discovery` is gone, and with it the known vulnerabilities in `ip`, `debug` and `ms`
+* (@GermanBluefox) mDNS: a network interface on which the multicast group cannot be joined no longer ends the instance
+
 ### 5.11.0 (2027-01-02)
 * (Garfonso) Detect a Raspberry Pi from the device tree of the host and propose the rpi2 adapter
 * (@GermanBluefox) The values a proposal asks for (user name, password, PIN, API key, ...) are labelled in the language of the installation, some of them were English only

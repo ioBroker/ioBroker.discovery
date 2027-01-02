@@ -21,7 +21,7 @@ function freshOptions(existingInstances = []) {
     };
 }
 
-/** TXT data as dns-packet 1.x decodes it: one buffer of length-prefixed strings */
+/** TXT data as the mdns method delivers it: one buffer of length-prefixed strings */
 function txtBuffer(entries) {
     return Buffer.concat(entries.map(entry => Buffer.concat([Buffer.from([entry.length]), Buffer.from(entry)])));
 }

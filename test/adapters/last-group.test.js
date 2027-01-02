@@ -20,7 +20,7 @@ const build = (...parts) => path.join('..', '..', 'build', 'lib', ...parts);
 const siegenia = require(build('adapters', 'siegenia.js'));
 const iometer = require(build('adapters', 'iometer.js'));
 const playstation = require(build('adapters', 'playstation.js'));
-const mdnsMethod = require(build('methods', 'mdns.js'));
+const { SERVICES } = require(build('methods', 'mdns', 'services.js'));
 
 function freshOptions() {
     return {
@@ -78,11 +78,7 @@ describe('siegenia detection', () => {
 
     it('the mDNS method asks for the service type', () => {
         // the module can only ever see what the method queried for
-        assert.ok(
-            String(mdnsMethod.browse).includes('_siegenia._tcp') ||
-                JSON.stringify(mdnsMethod).includes('_siegenia._tcp'),
-            'the service type has to be in the query list',
-        );
+        assert.ok(SERVICES.includes('_siegenia._tcp.local'), 'the service type has to be in the query list');
     });
 
     it('fills a row of the device table, without a password the adapter could not decrypt', async () => {

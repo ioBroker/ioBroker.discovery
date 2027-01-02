@@ -53,8 +53,8 @@ src/
   lib/adapter-config.d.ts  typed this.config, mirrors io-package.json native
   lib/tools.ts             helpers used by the detection modules
   lib/words.ts             translate(): the texts of lib/i18n, keyed by the English text or a short summary of it (see words.ts)
-  lib/methods/*.ts         12 discovery methods (methods/ble/scan.ts is the noble process of `ble`)
-  lib/adapters/*.ts        173 detection modules
+  lib/methods/*.ts         12 discovery methods (methods/ble/scan.ts is the noble process of `ble`, methods/mdns/ the mDNS client)
+  lib/adapters/*.ts        186 detection modules
   lib/ble.ts               what the BLE method hears, and the helpers of the modules of type `ble`
   lib/discovery-states.ts  the decisions behind the device tree and the scheduled scan
   lib/notification.ts      what a scheduled scan tells the user about, and in which words
@@ -180,7 +180,7 @@ the two does not matter. The probe gives a connection 500 ms, like `tools.testPo
 
 ### Discovery Methods (`src/lib/methods/`)
 
-12 method modules (ping, upnp, mdns, tr064, udp, serial, speedwire, wifi-mi-light, hf-lpb100, vbus, bambulab, ble) plus a ping helper in `methods/ping/` and the scan process of ble in `methods/ble/`. Each exports:
+12 method modules (ping, upnp, mdns, tr064, udp, serial, speedwire, wifi-mi-light, hf-lpb100, vbus, bambulab, ble) plus a ping helper in `methods/ping/`, the mDNS client in `methods/mdns/` and the scan process of ble in `methods/ble/`. Each exports:
 
 - `browse(self)` - receives a `MethodInstance` wrapper with `addDevice()`, `done()`, `updateProgress()`, timeout helpers
 - `source` - method identifier string
@@ -188,6 +188,14 @@ the two does not matter. The probe gives a connection 500 ms, like `tools.testPo
 - `timeout` - scan duration in ms
 
 Methods are auto-loaded from `build/lib/methods/` by filename (excluding files starting with `_`).
+
+#### mDNS
+
+`methods/mdns/services.ts` is the list of service types the method asks for - a detection module of type `mdns` for a
+new service needs its type there. `methods/mdns/client.ts` has the sockets, one per external IPv4 address, and makes one
+entry per record of the answer section; `methods/mdns/packet.ts` builds the queries and reads the answers. They
+replaced `mdns-discovery` (unmaintained, vulnerable dependencies) and keep its output: the detection modules rely on it,
+e.g. on TXT being one raw buffer of length-prefixed strings, read with `tools.mdnsTxt()`. Covered by `test/mdns.test.js`.
 
 #### When ping may not be used
 
@@ -223,7 +231,7 @@ advertisements are partly real ones heard by the method.
 
 ### Detection Modules (`src/lib/adapters/`)
 
-173 modules, each detecting a specific device/service type. Each exports:
+186 modules, each detecting a specific device/service type. Each exports:
 
 - `detect(ip, device, options, callback)` - tests if a device matches; adds to `options.newInstances` if found
 - `type` - string or array of device types to match against (e.g. `['ip']`, `['upnp']`, `'serial'`, `'advice'`)
@@ -277,7 +285,7 @@ Key helpers used by the detection modules:
 - ESLint uses `@iobroker/eslint-config` flat config; only the JSDoc rules are disabled
 - Tests use `@iobroker/testing` with mocha and **`node:assert`** - do not add an assertion library
 - HTTP goes through `axios` or the `node:http` helpers in `tools.ts`; `request` must not come back
-- Optional dependencies (`serialport`, `mdns-discovery`, `@stoprocent/noble`) are `require()`d lazily with a graceful fallback
+- Optional dependencies (`serialport`, `@stoprocent/noble`) are `require()`d lazily with a graceful fallback
 
 ## Known bugs kept during the TypeScript refactoring
 
@@ -286,7 +294,6 @@ These were faithfully translated rather than fixed, so that the refactoring diff
 - `main.ts haltAllMethods()` iterates method **names**, so `method.halt` is always undefined and nothing is halted
 - `tools.getLocationDesc()` reads `_locationDesc` but writes `w_locationDesc`, so the cache never hits
 - `tools.httpGet()` reports twice when a non-200 answer carries a body
-- `methods/mdns.ts` has an inverted `typeof self !== 'object'` guard
 - `methods/hf-lpb100.ts` calls `log.console.error`, which does not exist
 - `adapters/bshb.ts` calls `options.log.warning`, which does not exist
 - `adapters/broadlink2.ts` calls `socket.sendto`, which does not exist on a dgram socket
